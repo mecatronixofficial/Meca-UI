@@ -18,7 +18,9 @@ function createRevealObserver() {
       ? new IntersectionObserver(
           (entries) => {
             for (const entry of entries) {
-              if (entry.isIntersecting) reveal(entry.target);
+              // Also reveal what is already above the viewport (restored scroll, anchor jumps).
+              // The observer's first report covers this without forcing a layout on mount.
+              if (entry.isIntersecting || entry.boundingClientRect.bottom < 0) reveal(entry.target);
             }
           },
           { rootMargin: "0px 0px -8% 0px", threshold: 0.08 },
@@ -47,11 +49,7 @@ function createRevealObserver() {
     register(element: Element, callback: RevealCallback) {
       callbacks.set(element, callback);
       pending.add(element);
-      if (
-        !intersection ||
-        reducedMotion.matches ||
-        element.getBoundingClientRect().bottom < 0
-      ) {
+      if (!intersection || reducedMotion.matches) {
         reveal(element);
       } else {
         intersection.observe(element);

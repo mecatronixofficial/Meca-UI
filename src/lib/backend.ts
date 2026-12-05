@@ -88,8 +88,8 @@ export async function forwardEnquiryToBackend(payload: {
       body: JSON.stringify(payload),
       signal: AbortSignal.timeout(8000),
     });
-    if (res.ok) return "sent";
-    const data = (await res.json().catch(() => ({}))) as { code?: string };
+    const data = (await res.json().catch(() => null)) as { success?: boolean; code?: string } | null;
+    if (res.ok && data?.success === true) return "sent";
     // The backend rejects repeat enquiries from the same email; the earlier one is on file
     if (data?.code === "EMAIL_EXISTS") return "duplicate";
     console.error(`Enquiry backend responded ${res.status}`);

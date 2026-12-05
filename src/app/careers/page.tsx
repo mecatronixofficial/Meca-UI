@@ -58,7 +58,7 @@ export default async function CareersPage() {
               </div>
             </Reveal>
             <Reveal className={styles.heroMedia} style={{ "--reveal-delay": "120ms" } as CSSProperties}>
-              <Image src="/assets/careers/team.jpg" alt="The team planning a project together" fill priority sizes="(min-width: 1024px) 560px, 100vw" className={styles.heroImg} />
+              <Image src="/assets/careers/team.jpg" alt="The team planning a project together" fill preload sizes="(min-width: 1024px) 560px, 100vw" className={styles.heroImg} />
               <span className={`${styles.float} ${styles.floatA}`}>
                 <MapPin size={15} aria-hidden="true" /> Coimbatore, Tamil Nadu
               </span>

@@ -570,7 +570,7 @@ function Brand({ brand, company }: { brand: PreviewBrand; company: string }) {
 function Photo({ id, width, alt, className, eager }: { id: PhotoId; width: number; alt: string; className?: string; eager?: boolean }) {
   return (
     // eslint-disable-next-line @next/next/no-img-element
-    <img src={photoUrl(id, width)} alt={alt} loading={eager ? "eager" : "lazy"} decoding="async" className={cn("object-cover", className)} />
+    <img crossOrigin="anonymous" referrerPolicy="no-referrer" src={photoUrl(id, width)} alt={alt} loading={eager ? "eager" : "lazy"} decoding="async" className={cn("object-cover", className)} />
   );
 }
 

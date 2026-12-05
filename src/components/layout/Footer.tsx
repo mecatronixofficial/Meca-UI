@@ -45,7 +45,7 @@ function ServiceMarquee() {
               >
                 {s.label}
               </Link>
-              <Image src={site.logo} alt="" width={296} height={387} className="h-3.5 w-auto opacity-90 sm:h-4 lg:h-5" />
+              <Image src={site.logo} alt="" width={site.logoWidth} height={site.logoHeight} className="h-3.5 w-auto opacity-90 sm:h-4 lg:h-5" />
             </li>
           ))}
         </ul>
@@ -121,7 +121,7 @@ function LogoSeal() {
   return (
     <Link
       href="/"
-      aria-label="Mecatronix home"
+      aria-label="MECATRONIX  SOFTWARE DEVELOPMENT  home"
       className="group relative flex size-32 items-center justify-center text-muted md:size-36 transition-colors duration-500 hover:text-accent-ink"
     >
       <svg viewBox="0 0 120 120" aria-hidden className="absolute inset-0 size-full motion-safe:animate-spin-slow">
@@ -136,7 +136,7 @@ function LogoSeal() {
       </svg>
       <span aria-hidden className="absolute inset-0 scale-125 rounded-full glow-accent opacity-0 transition-opacity duration-500 group-hover:opacity-100" />
       <span className="relative flex size-[76px] items-center justify-center rounded-full bg-white shadow-lift md:size-[86px] ring-1 ring-line transition-[transform,box-shadow] duration-500 ease-[var(--ease-out-expo)] group-hover:scale-110 group-hover:shadow-glow group-hover:ring-accent/40">
-        <Image src={site.logo} alt="" width={296} height={387} className="h-10 w-auto transition-transform duration-500 group-hover:-translate-y-0.5 md:h-11" />
+        <Image src={site.logo} alt="" width={site.logoWidth} height={site.logoHeight} className="h-10 w-auto transition-transform duration-500 group-hover:-translate-y-0.5 md:h-11" />
       </span>
     </Link>
   );
@@ -149,7 +149,9 @@ export default async function Footer() {
   const year = new Date().getFullYear();
 
   return (
-    <footer className="relative isolate overflow-hidden border-t border-line bg-white text-ink">
+    // content-visibility (as on the page sections): the browser skips laying out and painting the
+    // footer until it nears the screen, which takes real work off every page's first load
+    <footer className="relative isolate overflow-hidden border-t border-line bg-white text-ink [contain-intrinsic-size:auto_1100px] [content-visibility:auto]">
       <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-accent/50 to-transparent" />
       <div aria-hidden className="pointer-events-none absolute -top-48 right-[-10%] -z-10 h-[480px] w-[680px] glow-accent opacity-70" />
       <div aria-hidden className="pointer-events-none absolute bottom-24 left-[-12%] -z-10 h-[420px] w-[560px] glow-wine motion-safe:animate-float" />

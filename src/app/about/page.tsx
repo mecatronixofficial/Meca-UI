@@ -20,7 +20,7 @@ import styles from "./about.module.css";
 import { Reveal } from "../../components/animations/Reveal";
 
 export const metadata: Metadata = pageMetadata({
-  title: "About Mecatronix — Software Engineering Studio in Coimbatore",
+  title: "About Us — Software Engineering Studio in Coimbatore",
   description:
     "Mecatronix Software Development is a Coimbatore-based software engineering studio building websites, applications and business systems that move companies forward.",
   path: "/about",

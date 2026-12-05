@@ -1,4 +1,5 @@
 import Image from "next/image";
+import { skipImageOptimization } from "../../lib/image";
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 import { formatDate, readingTime, type Article } from "../../data/insights";
@@ -23,12 +24,12 @@ export function ArticleCard({
       >
         {article.cover ? (
           <>
-            {/* Admin-uploaded cover (remote storage, served as-is) */}
+            {/* Admin-uploaded cover: resized and served as AVIF/WebP when it is in the upload bucket */}
             <Image
               src={article.cover}
               alt=""
               fill
-              unoptimized
+              unoptimized={skipImageOptimization(article.cover)}
               sizes={large ? "(min-width: 1024px) 58vw, 100vw" : "(min-width: 1024px) 40vw, 100vw"}
               className="object-cover transition-transform duration-700 ease-[var(--ease-out-expo)] group-hover:scale-[1.04]"
             />

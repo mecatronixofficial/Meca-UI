@@ -12,8 +12,12 @@
 
 /* Keep the server-rendered page usable when JavaScript is disabled. */
 .initial { display: none; }
-:global(.js) .initial { display: grid; }
+/* The first-visit reveal leaves on its own timeline (after the intro below has played), so it
+   never holds the page back while images or scripts are still loading. */
+:global(.js) .initial { display: grid; animation: exit 400ms ease 950ms forwards; }
 .leaving { opacity: 0; visibility: hidden; pointer-events: none; }
+
+@keyframes exit { to { opacity: 0; visibility: hidden; } }
 
 .brand { display: flex; flex-direction: column; align-items: center; text-align: center; }
 
@@ -93,5 +97,6 @@
 
 @media (prefers-reduced-motion: reduce) {
   .loader { transition: none; }
+  :global(.js) .initial { animation: exit 1ms linear 600ms forwards; }
   .mark, .ring::after, .wordmark, .tagline, .track span { animation: none; }
 }

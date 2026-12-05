@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { createRateLimiter } from "../../../lib/rate-limit";
 import { z } from "zod";
 import { backendBaseUrl, siteHeaders } from "../../../lib/backend";
 
@@ -15,16 +16,8 @@ const schema = z.object({
 
 const RATE_LIMIT = 5;
 const RATE_WINDOW_MS = 10 * 60 * 1000;
-const hits = new Map<string, number[]>();
-
-function rateLimited(ip: string) {
-  const now = Date.now();
-  const recent = (hits.get(ip) ?? []).filter((t) => now - t < RATE_WINDOW_MS);
-  recent.push(now);
-  hits.set(ip, recent);
-  if (hits.size > 5000) hits.clear();
-  return recent.length > RATE_LIMIT;
-}
+const allowRequest = createRateLimiter(RATE_LIMIT, RATE_WINDOW_MS);
+const rateLimited = (ip: string) => !allowRequest(ip);
 
 export async function POST(request: NextRequest) {
   const ip = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown";
@@ -46,7 +39,8 @@ export async function POST(request: NextRequest) {
       body: JSON.stringify({ email: parsed.data.email }),
       signal: AbortSignal.timeout(8000),
     });
-    if (res.ok) return NextResponse.json({ ok: true });
+    const body = await res.json().catch(() => null) as { success?: boolean } | null;
+    if (res.ok && body?.success === true) return NextResponse.json({ ok: true });
     if (res.status === 409) return NextResponse.json({ ok: true, already: true });
     console.error(`Newsletter backend responded ${res.status}`);
   } catch (error) {

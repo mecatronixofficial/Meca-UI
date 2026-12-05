@@ -3,46 +3,22 @@
 import { useEffect, useState } from "react";
 import BrandLoader from "./BrandLoader";
 
-/** The initial brand reveal waits for page load, with a cap for slow resources. */
+/** How long after the CSS exit (page-loader.module.css: 950ms hold + 400ms fade) the node is removed. */
+const REMOVE_AFTER_MS = 1600;
+
+/**
+ * The initial brand reveal. It plays its intro and fades out on a fixed CSS timeline from the
+ * first paint, so it never waits for images, scripts or hydration (the server-rendered page is
+ * already there underneath). Once it has faded, React removes it.
+ */
 export default function PageLoader() {
-  const [phase, setPhase] = useState<"loading" | "leaving" | "done">("loading");
+  const [done, setDone] = useState(false);
 
   useEffect(() => {
-    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const started = performance.now();
-    const previousOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    let finishing = false;
-    let revealTimer: ReturnType<typeof setTimeout>;
-    let removeTimer: ReturnType<typeof setTimeout>;
-
-    const finish = () => {
-      if (finishing) return;
-      finishing = true;
-      window.clearTimeout(maximumTimer);
-      const remaining = reducedMotion ? 0 : Math.max(0, 1200 - (performance.now() - started));
-      revealTimer = setTimeout(() => {
-        setPhase("leaving");
-        removeTimer = setTimeout(() => {
-          setPhase("done");
-          document.body.style.overflow = previousOverflow;
-        }, reducedMotion ? 0 : 450);
-      }, remaining);
-    };
-
-    const maximumTimer = setTimeout(finish, 4500);
-    if (document.readyState === "complete") finish();
-    else window.addEventListener("load", finish, { once: true });
-
-    return () => {
-      window.removeEventListener("load", finish);
-      clearTimeout(maximumTimer);
-      clearTimeout(revealTimer);
-      clearTimeout(removeTimer);
-      document.body.style.overflow = previousOverflow;
-    };
+    const timer = setTimeout(() => setDone(true), REMOVE_AFTER_MS);
+    return () => clearTimeout(timer);
   }, []);
 
-  if (phase === "done") return null;
-  return <BrandLoader initial leaving={phase === "leaving"} />;
+  if (done) return null;
+  return <BrandLoader initial />;
 }

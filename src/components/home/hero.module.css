@@ -403,6 +403,13 @@
   animation-name: wall-down;
 }
 
+/* With JavaScript, the drift waits for the page to load (HeroWallMotion sets [data-live]) and
+   stops while the hero is off screen, so it never competes with loading or the rest of the page. */
+:global(.js) .wall:not([data-live]) .wallColumn,
+.wall[data-paused] .wallColumn {
+  animation-play-state: paused;
+}
+
 @keyframes wall-up {
   from { transform: translateY(0); }
   to { transform: translateY(calc(-50% - 0.625rem)); }

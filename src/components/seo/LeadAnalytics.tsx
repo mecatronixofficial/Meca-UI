@@ -82,7 +82,7 @@ export default function LeadAnalytics() {
     if (desiredConsent.current !== "granted") return;
     if (!initialized.current) {
       window.dataLayer = window.dataLayer ?? [];
-      window.gtag = function () { window.dataLayer!.push(arguments); };
+      window.gtag = (...args: unknown[]) => { window.dataLayer!.push(args); };
       window.gtag("consent", "default", {
         analytics_storage: "granted", ad_storage: "denied", ad_user_data: "denied", ad_personalization: "denied",
       });

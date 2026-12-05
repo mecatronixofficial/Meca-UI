@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { createRateLimiter } from "../../../lib/rate-limit";
 import { z } from "zod";
 import { TEMPLATE_SLUGS } from "../../../data/templates";
 import { backendBaseUrl, siteHeaders } from "../../../lib/backend";
@@ -29,16 +30,8 @@ const schema = z.object({
 
 const RATE_LIMIT = 5;
 const RATE_WINDOW_MS = 15 * 60 * 1000;
-const hits = new Map<string, number[]>();
-
-function rateLimited(ip: string) {
-  const now = Date.now();
-  const recent = (hits.get(ip) ?? []).filter((t) => now - t < RATE_WINDOW_MS);
-  recent.push(now);
-  hits.set(ip, recent);
-  if (hits.size > 5000) hits.clear();
-  return recent.length > RATE_LIMIT;
-}
+const allowRequest = createRateLimiter(RATE_LIMIT, RATE_WINDOW_MS);
+const rateLimited = (ip: string) => !allowRequest(ip);
 
 const text = (form: FormData, key: string) => {
   const value = form.get(key);
@@ -96,7 +89,7 @@ export async function POST(request: NextRequest) {
   try {
     const res = await fetch(`${base}/previews/add`, { method: "POST", body, headers: siteHeaders(), signal: AbortSignal.timeout(20000) });
     const json = (await res.json().catch(() => ({}))) as { success?: boolean; data?: { id?: string }; message?: string | string[] };
-    if (res.ok && json.data?.id) return NextResponse.json({ ok: true, id: json.data.id });
+    if (res.ok && json.success === true && json.data?.id) return NextResponse.json({ ok: true, id: json.data.id });
     const message = Array.isArray(json.message) ? json.message[0] : json.message;
     if (res.status === 429) return NextResponse.json({ error: "Too many previews in a short time. Please try again in a few minutes." }, { status: 429 });
     console.error(`Preview backend responded ${res.status}: ${message}`);

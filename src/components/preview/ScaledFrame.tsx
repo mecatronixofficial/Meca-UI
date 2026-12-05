@@ -59,7 +59,8 @@ export function ScaledFrame({ children, width = 1280, url, className, maxHeight 
           <span className="sm:hidden">Full page</span>
         </button>
       </div>
-      <div ref={outer} className="overflow-y-auto overscroll-contain" style={{ height: maxHeight ? Math.min(maxHeight, height * scale) : height * scale }}>
+      {/* Until the page inside is measured (or while it is still loading), hold the capped height so nothing jumps */}
+      <div ref={outer} className="overflow-y-auto overscroll-contain" style={{ height: maxHeight ? Math.min(maxHeight, height ? height * scale : maxHeight) : height * scale }}>
         {/* Sized to the scaled height, so the scroll area matches what you see */}
         <div className="overflow-hidden" style={{ height: height * scale }}>
           <div ref={inner} data-thumbnail className="[&_[data-sticky]]:static" style={{ width, transform: `scale(${scale})`, transformOrigin: "top left" }} aria-hidden inert>

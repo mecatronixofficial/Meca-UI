@@ -134,11 +134,12 @@ export async function getArticle(slug: string) {
 /* ---------- Projects + works -> Work case studies ---------- */
 
 async function getBaseProjects(): Promise<Project[]> {
-  const [projects, works] = await Promise.all([
+  const [projects, works, publication] = await Promise.all([
     fetchContent<ApiProject[]>("project/all", "projects"),
     fetchContent<ApiWork[]>("work/get", "projects"),
+    fetchContent<{ hiddenSlugs: string[] }>("project/publication", "projects"),
   ]);
-  return mergeProjectContent(staticProjects, projects, works);
+  return mergeProjectContent(staticProjects, projects, works, publication?.hiddenSlugs ?? []);
 }
 
 export interface ProjectMedia {

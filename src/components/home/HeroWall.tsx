@@ -1,6 +1,8 @@
 import Image from "next/image";
 import type { Project } from "../../data/projects";
 import { cn } from "../../lib/cn";
+import { skipImageOptimization } from "../../lib/image";
+import { HeroWallMotion } from "./HeroWallMotion";
 import styles from "./hero.module.css";
 
 /** Laptop photos mixed in between the project screenshots (Unsplash, stored locally). */
@@ -30,6 +32,7 @@ export function HeroWall({ projects }: { projects: Project[] }) {
   const columns = Array.from({ length: COLUMNS }, (_, c) => pool.filter((_, i) => i % COLUMNS === c).slice(0, PER_COLUMN));
 
   return (
+    <HeroWallMotion>
     <div aria-hidden className={styles.wall}>
       <div className={styles.wallTilt}>
         {columns.map((tiles, c) => (
@@ -44,7 +47,17 @@ export function HeroWall({ projects }: { projects: Project[] }) {
                   </span>
                 )}
                 <span className={cn(styles.wallShot, !tile.screen && styles.wallPhoto)}>
-                  <Image src={tile.src} alt="" fill sizes="320px" unoptimized={/^https?:\/\//.test(tile.src)} className="object-cover object-top" />
+                  {/* The first copy of each column is on screen at load; the loop's second copy reuses the same files */}
+                  <Image
+                    src={tile.src}
+                    alt=""
+                    fill
+                    sizes="(max-width: 1023px) 240px, 320px"
+                    loading={i < tiles.length ? "eager" : "lazy"}
+                    fetchPriority={i === 0 ? "high" : "auto"}
+                    unoptimized={skipImageOptimization(tile.src)}
+                    className="object-cover object-top"
+                  />
                 </span>
               </div>
             ))}
@@ -53,5 +66,6 @@ export function HeroWall({ projects }: { projects: Project[] }) {
       </div>
       <span className={styles.wallVeil} />
     </div>
+    </HeroWallMotion>
   );
 }

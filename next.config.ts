@@ -1,4 +1,5 @@
 import type { NextConfig } from "next";
+import { OPTIMIZED_IMAGE_HOSTS } from "./src/lib/image";
 
 const securityHeaders = [
   { key: "X-Content-Type-Options", value: "nosniff" },
@@ -21,6 +22,9 @@ const nextConfig: NextConfig = {
   images: {
     // Serve modern formats for next/image (smaller files, better LCP)
     formats: ["image/avif", "image/webp"],
+    // Admin uploads (R2): screenshots are 1–2 MB PNGs, served resized as AVIF/WebP instead.
+    // src/lib/image.ts decides which <Image> sources use the optimizer from the same list.
+    remotePatterns: OPTIMIZED_IMAGE_HOSTS.map((hostname) => ({ protocol: "https" as const, hostname, pathname: "/**" })),
   },
 
   // Routes from the previous site. Permanent (308) so search engines move

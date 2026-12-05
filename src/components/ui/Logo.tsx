@@ -34,7 +34,7 @@ export function Logo({
       alt=""
       width={site.logoWidth}
       height={site.logoHeight}
-      priority={priority}
+      preload={priority}
       className={cn(
         "w-auto transition-transform duration-500 group-hover:scale-105",
         tone === "onRed" ? "h-7 sm:h-8" : "h-8 sm:h-9",

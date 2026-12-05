@@ -29,7 +29,7 @@ const details: Omit<Service, Exclude<keyof ServiceBasics, "slug">>[] = [
     seo: {
       title: "Website Development Company in Coimbatore",
       description:
-        "Mecatronix designs and builds fast, SEO-ready business websites and web applications in Coimbatore — corporate sites, dynamic platforms and custom web apps on Next.js.",
+        "Mecatronix designs and builds fast, SEO-ready business websites and web applications in Coimbatore: corporate sites, dynamic platforms and custom web apps.",
       keywords: [
         "website development company in Coimbatore",
         "web development Coimbatore",

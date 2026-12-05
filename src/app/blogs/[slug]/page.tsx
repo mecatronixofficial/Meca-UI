@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Image from "next/image";
+import { skipImageOptimization } from "../../../lib/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowRight } from "lucide-react";
@@ -54,7 +55,7 @@ function renderBlock(block: Block, i: number) {
     case "img":
       return (
         <figure key={i} className="figure">
-          <Image src={block.src} alt={block.alt} width={1600} height={1000} unoptimized className="h-auto w-full rounded-card border border-line" />
+          <Image src={block.src} alt={block.alt} width={1600} height={1000} unoptimized={skipImageOptimization(block.src)} className="h-auto w-full rounded-card border border-line" />
         </figure>
       );
   }
@@ -108,7 +109,7 @@ export default async function ArticlePage({ params }: Props) {
         <section className="bg-white pb-2">
           <Container>
             <div className="relative mx-auto aspect-[16/8] max-w-5xl overflow-hidden rounded-panel shadow-lift">
-              <Image src={article.cover} alt="" fill priority unoptimized sizes="(min-width: 1100px) 1024px, 100vw" className="object-cover" />
+              <Image src={article.cover} alt="" fill preload unoptimized={skipImageOptimization(article.cover)} sizes="(min-width: 1100px) 1024px, 100vw" className="object-cover" />
             </div>
           </Container>
         </section>

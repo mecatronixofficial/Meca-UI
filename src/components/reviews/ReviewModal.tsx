@@ -199,7 +199,7 @@ export default function ReviewModal() {
             <input type="text" name="website" value={form.website} onChange={set("website")} tabIndex={-1} autoComplete="off" className="hidden" aria-hidden />
 
             <p className="mt-4 text-[12.5px] leading-relaxed text-muted">
-              Reviews from our clients appear on the website. We use your email only to confirm you&apos;ve worked with us.
+              Reviews from our clients appear on the website. Our team checks each submission before publication. Your email is kept private.
             </p>
 
             {error && (

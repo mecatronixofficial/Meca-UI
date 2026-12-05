@@ -120,9 +120,13 @@ export default function PreviewPrompt() {
               onClick={dismiss}
               disabled={closed}
               aria-label="Close"
-              className="grid size-7 place-items-center rounded-full border border-line bg-white text-muted shadow-soft hover:text-accent-ink"
+              // The widget is scaled down (laptop.module.css), so the tap area is larger than the
+              // circle you see: at least 24px on screen, with the circle itself unchanged
+              className="group/close grid size-12 place-items-center rounded-full text-muted sm:size-10"
             >
-              <X className="size-3.5" />
+              <span className="grid size-12 place-items-center rounded-full border border-line bg-white shadow-soft group-hover/close:text-accent-ink sm:size-7">
+                <X aria-hidden className="size-3.5" />
+              </span>
             </button>
           </div>
 

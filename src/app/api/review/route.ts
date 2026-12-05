@@ -1,12 +1,13 @@
 import { revalidateTag } from "next/cache";
 import { NextRequest, NextResponse } from "next/server";
+import { createRateLimiter } from "../../../lib/rate-limit";
 import { z } from "zod";
 import { backendBaseUrl, siteHeaders } from "../../../lib/backend";
 
 /**
  * Client review form (POST /api/review) -> mec-api /review/add.
- * Reviews from known clients (matching email or company) are verified by the API and shown at
- * once; others wait for approval in the admin panel (Reviews).
+ * Public submissions wait for approval in the admin panel (Reviews). A claimed email or company
+ * name is not proof that the visitor represents a client.
  */
 
 const schema = z.object({
@@ -21,16 +22,8 @@ const schema = z.object({
 
 const RATE_LIMIT = 5;
 const RATE_WINDOW_MS = 15 * 60 * 1000;
-const hits = new Map<string, number[]>();
-
-function rateLimited(ip: string) {
-  const now = Date.now();
-  const recent = (hits.get(ip) ?? []).filter((t) => now - t < RATE_WINDOW_MS);
-  recent.push(now);
-  hits.set(ip, recent);
-  if (hits.size > 5000) hits.clear();
-  return recent.length > RATE_LIMIT;
-}
+const allowRequest = createRateLimiter(RATE_LIMIT, RATE_WINDOW_MS);
+const rateLimited = (ip: string) => !allowRequest(ip);
 
 export async function POST(request: NextRequest) {
   const ip = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown";
@@ -54,8 +47,8 @@ export async function POST(request: NextRequest) {
       body: JSON.stringify({ user_name: name, user_email: email, company_name: company || undefined, rating, comment }),
       signal: AbortSignal.timeout(8000),
     });
-    const json = (await res.json().catch(() => ({}))) as { data?: { is_verified?: boolean }; message?: string | string[] };
-    if (!res.ok) {
+    const json = (await res.json().catch(() => ({}))) as { success?: boolean; data?: { is_verified?: boolean }; message?: string | string[] };
+    if (!res.ok || json.success !== true) {
       const message = Array.isArray(json.message) ? json.message[0] : json.message;
       console.error(`Review backend responded ${res.status}: ${message}`);
       return NextResponse.json({ error: res.status < 500 && message ? message : "We couldn't save your review just now. Please try again." }, { status: res.status < 500 ? 422 : 502 });

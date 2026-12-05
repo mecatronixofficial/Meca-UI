@@ -13,7 +13,7 @@ export default function BrandLoader({ initial = false, leaving = false }: { init
       <div className={styles.brand} aria-hidden="true">
         <div className={styles.mark}>
           <span className={styles.ring} />
-          <Image src={site.logo} alt="" width={site.logoWidth} height={site.logoHeight} priority className={styles.logo} />
+          <Image src={site.logo} alt="" width={site.logoWidth} height={site.logoHeight} preload className={styles.logo} />
         </div>
         <div className={styles.wordmark}>MECATRONIX</div>
         <p className={styles.tagline}>SOFTWARE DEVELOPMENT</p>

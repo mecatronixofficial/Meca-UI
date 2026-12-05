@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Image from "next/image";
+import { skipImageOptimization } from "../../../lib/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowUpRight, Check } from "lucide-react";
@@ -137,7 +138,7 @@ export default async function CaseStudyPage({ params }: Props) {
                   alt={section.heading || project.client}
                   width={1600}
                   height={1000}
-                  unoptimized
+                  unoptimized={skipImageOptimization(section.img)}
                   className="mt-8 h-auto w-full rounded-card border border-line shadow-soft"
                 />
               )}
@@ -180,7 +181,7 @@ export default async function CaseStudyPage({ params }: Props) {
             <Reveal className="grid gap-6 border-t border-line py-12 md:grid-cols-2">
               <h2 className="sr-only">Screens</h2>
               {gallery.map((img) => (
-                <Image key={img.src} src={img.src} alt={img.alt} width={img.width} height={img.height} unoptimized={/^https?:\/\//.test(img.src)} sizes="(min-width: 768px) 50vw, 100vw" className="h-auto w-full rounded-card shadow-soft" />
+                <Image key={img.src} src={img.src} alt={img.alt} width={img.width} height={img.height} unoptimized={skipImageOptimization(img.src)} sizes="(min-width: 768px) 50vw, 100vw" className="h-auto w-full rounded-card shadow-soft" />
               ))}
             </Reveal>
           )}

@@ -43,7 +43,7 @@ export async function TechSection() {
               </p>
             </Reveal>
 
-            <dl className="mt-7 grid gap-2.5">
+            <div className="mt-7 grid gap-2.5">
               {techStack.map((group, i) => {
                 const Icon = groupIcon(group.category);
                 return (
@@ -55,7 +55,7 @@ export async function TechSection() {
                     <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-accent-soft text-accent transition-colors duration-300 group-hover:bg-accent group-hover:text-white">
                       <Icon aria-hidden className="size-[18px]" strokeWidth={1.8} />
                     </span>
-                    <div className="flex min-w-0 flex-1 flex-col gap-1.5 sm:flex-row sm:items-center sm:gap-4">
+                    <dl className="flex min-w-0 flex-1 flex-col gap-1.5 sm:flex-row sm:items-center sm:gap-4">
                       <dt className="w-32 shrink-0 font-mono text-[10.5px] font-medium uppercase tracking-[0.14em] text-muted-ink">{group.category}</dt>
                       <dd>
                         <ul className="flex flex-wrap gap-1.5">
@@ -70,11 +70,11 @@ export async function TechSection() {
                           ))}
                         </ul>
                       </dd>
-                    </div>
+                    </dl>
                   </Reveal>
                 );
               })}
-            </dl>
+            </div>
           </div>
 
           {/* ---------- Photo showcase ---------- */}

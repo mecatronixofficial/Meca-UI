@@ -1,5 +1,6 @@
 import Anthropic from "@anthropic-ai/sdk";
 import { NextRequest, NextResponse } from "next/server";
+import { createRateLimiter, readBoundedJson, RequestBodyError } from "../../../lib/rate-limit";
 
 /**
  * MECA chat endpoint used by the site assistant widget (POST /api/meca).
@@ -53,7 +54,7 @@ Do not claim capabilities or company information that has not been provided.
 Latency-sensitive; begin your visible answer immediately.
 `.trim();
 
-const client = new Anthropic(); // reads ANTHROPIC_API_KEY from the environment
+const allowRequest = createRateLimiter(10, 10 * 60 * 1000);
 
 /** Keep only well-formed user/assistant text turns, trimmed to the limits above. */
 function sanitizeMessages(input: unknown): Anthropic.Beta.BetaMessageParam[] {
@@ -80,11 +81,13 @@ function sanitizeMessages(input: unknown): Anthropic.Beta.BetaMessageParam[] {
 }
 
 export async function POST(request: NextRequest) {
+  const ip = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown";
+  if (!allowRequest(ip)) return NextResponse.json({ error: "Too many chat requests. Please try again later." }, { status: 429 });
   let body: unknown;
   try {
-    body = await request.json();
-  } catch {
-    return NextResponse.json({ error: "Invalid JSON body" }, { status: 400 });
+    body = await readBoundedJson(request);
+  } catch (error) {
+    return NextResponse.json({ error: error instanceof RequestBodyError ? error.message : "Invalid JSON body" }, { status: error instanceof RequestBodyError ? error.status : 400 });
   }
 
   const messages = sanitizeMessages((body as { messages?: unknown })?.messages);
@@ -98,6 +101,7 @@ export async function POST(request: NextRequest) {
   }
 
   try {
+    const client = new Anthropic({ timeout: 20000, maxRetries: 1 });
     const response = await client.beta.messages.create({
       model: MODEL,
       max_tokens: 4000,

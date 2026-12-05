@@ -68,10 +68,35 @@ const ALIASES: Record<string, BrandLogoKey> = {
 
 const normalise = (name: string) => name.toLowerCase().replace(/[^a-z0-9]/g, "");
 
+/** The key of the official logo for a technology name such as "Next.js" or "React Native", or null. */
+export function brandLogoKeyFor(name: string): BrandLogoKey | null {
+  const key = normalise(name);
+  if (key in BRAND_LOGOS) return key as BrandLogoKey;
+  return ALIASES[key] ?? null;
+}
+
 /** The official logo for a technology name such as "Next.js" or "React Native", or null. */
 export function brandLogoFor(name: string): BrandLogo | null {
-  const key = normalise(name);
-  if (key in BRAND_LOGOS) return BRAND_LOGOS[key as BrandLogoKey];
-  const alias = ALIASES[key];
-  return alias ? BRAND_LOGOS[alias] : null;
+  const key = brandLogoKeyFor(name);
+  return key ? BRAND_LOGOS[key] : null;
 }
+
+/**
+ * Every logo as one SVG sprite (served at BRAND_SPRITE_URL by src/app/tech-logos.svg/route.ts).
+ * Paths carry no fill, so each logo takes the colour of the <svg> that uses it.
+ */
+export function brandLogoSprite(): string {
+  const symbols = Object.entries(BRAND_LOGOS)
+    .map(([key, logo]) => `<symbol id="${key}" viewBox="0 0 24 24"><path d="${logo.path}"/></symbol>`)
+    .join("");
+  return `<svg xmlns="http://www.w3.org/2000/svg">${symbols}</svg>`;
+}
+
+/** Short content hash, so the sprite URL changes whenever a logo does (safe to cache in browsers). */
+function hash(text: string) {
+  let h = 5381;
+  for (let i = 0; i < text.length; i++) h = ((h << 5) + h + text.charCodeAt(i)) | 0;
+  return (h >>> 0).toString(36);
+}
+
+export const BRAND_SPRITE_URL = `/tech-logos.svg?v=${hash(brandLogoSprite())}`;

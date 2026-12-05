@@ -1,4 +1,5 @@
 import Image from "next/image";
+import { skipImageOptimization } from "../../lib/image";
 import type { Project } from "../../data/projects";
 import { cn } from "../../lib/cn";
 
@@ -28,9 +29,9 @@ export function ProjectCover({
           alt={shot.alt}
           fill
           sizes={sizes}
-          priority={priority}
-          // Admin uploads live on remote storage; serve them as-is
-          unoptimized={/^https?:\/\//.test(shot.src)}
+          preload={priority}
+          // Local files and admin uploads (R2) are optimized; other remote hosts are served as-is
+          unoptimized={skipImageOptimization(shot.src)}
           className="object-cover object-top transition-transform duration-700 ease-[var(--ease-out-expo)] group-hover:scale-[1.03]"
         />
       </div>

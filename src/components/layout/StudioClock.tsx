@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { cn } from "../../lib/cn";
 import { useSiteContact } from "./SiteContactProvider";
 
@@ -38,15 +38,17 @@ type Schedule = Hours & { openDays: Set<number>; startMin: number; endMin: numbe
 
 const toSchedule = (hours: Hours): Schedule => ({ ...hours, openDays: parseDays(hours.days), startMin: toMinutes(hours.start), endMin: toMinutes(hours.end) });
 
-const istFormat = new Intl.DateTimeFormat("en-GB", {
-  timeZone: "Asia/Kolkata",
-  weekday: "short",
-  hour: "2-digit",
-  minute: "2-digit",
-  hourCycle: "h23",
-});
+// Created on first use, not when the module loads: loading the time-zone data is slow on phones
+let istFormat: Intl.DateTimeFormat | undefined;
 
 function studioTime(date: Date, s: Schedule) {
+  istFormat ??= new Intl.DateTimeFormat("en-GB", {
+    timeZone: "Asia/Kolkata",
+    weekday: "short",
+    hour: "2-digit",
+    minute: "2-digit",
+    hourCycle: "h23",
+  });
   const parts = Object.fromEntries(istFormat.formatToParts(date).map((p) => [p.type, p.value]));
   const day = DAYS.indexOf(parts.weekday);
   const minutes = Number(parts.hour) * 60 + Number(parts.minute);
@@ -67,6 +69,27 @@ function nextOpening(day: number, minutes: number, s: Schedule) {
 const pct = (minutes: number) => `${(minutes / DAY_MINUTES) * 100}%`;
 
 /**
+ * Calls `tick` when the browser is next idle, then every 15 seconds. The live time is a
+ * nicety, so its first reading waits until the page has finished starting up.
+ */
+function useTicker(tick: () => void) {
+  useEffect(() => {
+    let id: ReturnType<typeof setInterval> | undefined;
+    const begin = () => {
+      tick();
+      id = setInterval(tick, 15_000);
+    };
+    const idle = "requestIdleCallback" in window ? window.requestIdleCallback(begin, { timeout: 1500 }) : undefined;
+    const timer = idle === undefined ? setTimeout(begin, 200) : undefined;
+    return () => {
+      if (idle !== undefined) window.cancelIdleCallback(idle);
+      clearTimeout(timer);
+      clearInterval(id);
+    };
+  }, [tick]);
+}
+
+/**
  * Live studio status (IST time, open or closed, and when it next opens) from the admin-managed
  * hours. Null until mounted, so the visitor's clock never causes a hydration mismatch.
  */
@@ -75,14 +98,7 @@ export function useStudioStatus() {
   const { days, start, end } = contact.businessHours;
   const schedule = useMemo(() => toSchedule({ days, start, end }), [days, start, end]);
   const [now, setNow] = useState<ReturnType<typeof studioTime> | null>(null);
-
-  useEffect(() => {
-    const tick = () => setNow(studioTime(new Date(), schedule));
-    tick();
-    const id = setInterval(tick, 15_000);
-    return () => clearInterval(id);
-  }, [schedule]);
-
+  useTicker(useCallback(() => setNow(studioTime(new Date(), schedule)), [schedule]));
   return now;
 }
 
@@ -92,13 +108,7 @@ export function StudioClock({ className }: { className?: string }) {
   const { days, start, end } = contact.businessHours;
   const schedule = useMemo(() => toSchedule({ days, start, end }), [days, start, end]);
   const [now, setNow] = useState<ReturnType<typeof studioTime> | null>(null);
-
-  useEffect(() => {
-    const tick = () => setNow(studioTime(new Date(), schedule));
-    tick();
-    const id = setInterval(tick, 15_000);
-    return () => clearInterval(id);
-  }, [schedule]);
+  useTicker(useCallback(() => setNow(studioTime(new Date(), schedule)), [schedule]));
 
   return (
     <div className={cn("rounded-2xl border border-line bg-white p-5 shadow-soft", className)}>

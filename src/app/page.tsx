@@ -23,7 +23,7 @@ export const metadata: Metadata = pageMetadata({
   title: "Mecatronix | Software Development Company in Coimbatore",
   absolute: true,
   description:
-    "Software development company in Coimbatore for websites, mobile apps, ecommerce and custom ERP. Serving Tamil Nadu businesses. Request a project quote from Mecatronix.",
+    "Software development company in Coimbatore for websites, mobile apps, ecommerce and custom ERP, serving businesses across Tamil Nadu. Request a project quote.",
   path: "/",
   keywords: [
     "software development company in Coimbatore",

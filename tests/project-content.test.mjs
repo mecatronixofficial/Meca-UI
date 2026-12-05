@@ -101,3 +101,16 @@ describe("case-study edits from mec-admin", () => {
     expect(result[0].overview).toBe("Revised description");
   });
 });
+
+
+describe('publication metadata and curated fallbacks', () => {
+  test('a hidden standalone work also hides a matching curated project', () => {
+    expect(mergeProjectContent([curated], [], [work({title:'Client website',is_active:false})])).toEqual([]);
+  });
+  test('publication tombstones hide a curated fallback without publishing draft contents', () => {
+    expect(mergeProjectContent([curated], [], [], ['client-website'])).toEqual([]);
+  });
+  test('unrelated curated content survives a hidden slug', () => {
+    expect(mergeProjectContent([curated], [], [], ['different-project'])).toEqual([curated]);
+  });
+});

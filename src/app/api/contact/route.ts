@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { createRateLimiter } from "../../../lib/rate-limit";
 import { budgetOptions, contactSchema, fieldErrors, labelFor, serviceOptions, type ContactData } from "../../../lib/contact";
 import { forwardEnquiryToBackend, backendBaseUrl } from "../../../lib/backend";
 import { getSiteContact } from "../../../lib/site-contact.server";
@@ -19,16 +20,8 @@ const RATE_LIMIT = 5;
 const RATE_WINDOW_MS = 10 * 60 * 1000;
 
 // Best-effort, per-instance limiter (serverless instances don't share memory)
-const hits = new Map<string, number[]>();
-
-function rateLimited(ip: string) {
-  const now = Date.now();
-  const recent = (hits.get(ip) ?? []).filter((t) => now - t < RATE_WINDOW_MS);
-  recent.push(now);
-  hits.set(ip, recent);
-  if (hits.size > 5000) hits.clear();
-  return recent.length > RATE_LIMIT;
-}
+const allowRequest = createRateLimiter(RATE_LIMIT, RATE_WINDOW_MS);
+const rateLimited = (ip: string) => !allowRequest(ip);
 
 function emailText(d: ContactData) {
   return [
@@ -97,7 +90,7 @@ export async function POST(request: NextRequest) {
   }
 
   const data = parsed.data;
-  if (Date.now() - data.startedAt < MIN_FILL_MS) return NextResponse.json({ ok: true });
+  if (Date.now() - data.startedAt < MIN_FILL_MS) return NextResponse.json({ error: "Please wait a moment, then send your enquiry again." }, { status: 429 });
 
   const [email, backend] = await Promise.all([
     sendEmail(data),

@@ -74,9 +74,9 @@ function toProject(project: ApiProject, works: ApiWork[]): Project {
 }
 
 /** Supports Projects -> work_id, Works -> project_id, and standalone published Works. */
-export function mergeProjectContent(curated: Project[], projects: ApiProject[] | null, works: ApiWork[] | null): Project[] {
+export function mergeProjectContent(curated: Project[], projects: ApiProject[] | null, works: ApiWork[] | null, hiddenSlugs: string[] = []): Project[] {
   const claimed = new Set<string>();
-  const hidden = new Set<string>();
+  const hidden = new Set<string>(hiddenSlugs);
   const fromAdmin = new Map((projects ?? []).map((project) => {
     const linked = (works ?? []).filter((work) => work.id === project.work_id || work.project_id === project.id || work.project?.id === project.id);
     linked.forEach((work) => claimed.add(work.id));
@@ -85,7 +85,11 @@ export function mergeProjectContent(curated: Project[], projects: ApiProject[] |
     return [slug, { active: project.is_active, project: toProject(project, linked) }];
   }));
 
+  for (const work of works ?? []) {
+    if (!work.is_active && !work.project_id && !work.project?.id && !(projects ?? []).some(project => project.work_id === work.id)) hidden.add(slugify(work.title));
+  }
   const merged = curated.flatMap((project) => {
+    if (hidden.has(project.slug)) return [];
     const match = fromAdmin.get(project.slug);
     if (!match) return [project];
     fromAdmin.delete(project.slug);

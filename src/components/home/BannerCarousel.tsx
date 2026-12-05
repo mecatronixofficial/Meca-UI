@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import { skipImageOptimization } from "../../lib/image";
 import { useState, type CSSProperties, type FocusEvent } from "react";
 import { Check, ChevronLeft, ChevronRight } from "lucide-react";
 import type { SiteBanner } from "../../lib/content";
@@ -51,13 +52,13 @@ export function BannerCarousel({ banners }: { banners: SiteBanner[] }) {
               aria-hidden={i !== index}
               className={cn("absolute inset-0 transition-opacity duration-700 ease-out", i === index ? "opacity-100" : "opacity-0")}
             >
-              {/* Admin-uploaded image (remote storage, served as-is) */}
+              {/* Admin-uploaded image: resized and served as AVIF/WebP when it is in the upload bucket */}
               <Image
                 src={b.img}
                 alt=""
                 fill
-                unoptimized
-                priority={i === 0}
+                unoptimized={skipImageOptimization(b.img)}
+                preload={i === 0}
                 sizes="(min-width: 1024px) 640px, 100vw"
                 className={cn(
                   "object-cover transition-transform duration-[7000ms] ease-out motion-reduce:transition-none",
@@ -113,7 +114,7 @@ export function BannerCarousel({ banners }: { banners: SiteBanner[] }) {
                 )}
               >
                 <span className="relative size-12 shrink-0 overflow-hidden rounded-xl bg-paper">
-                  <Image src={b.img} alt="" fill unoptimized sizes="48px" className="object-cover" />
+                  <Image src={b.img} alt="" fill unoptimized={skipImageOptimization(b.img)} sizes="48px" className="object-cover" />
                 </span>
                 <span className="min-w-0">
                   <span className="block font-mono text-[10.5px] uppercase tracking-[0.14em] text-muted">

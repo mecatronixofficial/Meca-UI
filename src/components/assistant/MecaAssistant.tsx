@@ -135,10 +135,20 @@ export default function MecaAssistant({ board = null }: { board?: MecaBoard | nu
   /** `lastSign`: when the board was last raised (0 = not yet, so it goes up when the site opens). */
   const ctl = useRef<{ gen: number; paused: boolean; laptopX: number | null; lastSign: number }>({ gen: 0, paused: false, laptopX: null, lastSign: 0 });
 
-  // Load the 3D robot once the page is idle
+  // Keep the flat mascot immediately available; the 3D robot (three.js, the largest script on the
+  // site) loads on the visitor's first interaction, so it never competes with the page loading.
+  // Phones wait for a tap or key press; desktops also count the first mouse move or scroll.
   useEffect(() => {
     let cancelled = false;
+    let started = false;
+    const mobile = window.matchMedia("(max-width: 767px)").matches;
+    const interactions = mobile
+      ? (["pointerdown", "keydown"] as const)
+      : (["pointermove", "pointerdown", "keydown", "wheel", "scroll"] as const);
     const start = () => {
+      if (cancelled || started) return;
+      started = true;
+      interactions.forEach(event => window.removeEventListener(event, start));
       import("./robot3d")
         .then(({ createRobotScene }) => {
           if (cancelled || !canvasRef.current || !overlayRef.current) return;
@@ -165,11 +175,10 @@ export default function MecaAssistant({ board = null }: { board?: MecaBoard | nu
         })
         .catch((error) => console.warn("MECA 3D is unavailable, using the flat robot.", error));
     };
-    const idle = window.requestIdleCallback ? window.requestIdleCallback(start, { timeout: 2500 }) : window.setTimeout(start, 1200);
+    interactions.forEach((event) => window.addEventListener(event, start, { once: true, passive: true }));
     return () => {
       cancelled = true;
-      if (window.cancelIdleCallback) window.cancelIdleCallback(idle);
-      else window.clearTimeout(idle);
+      interactions.forEach((event) => window.removeEventListener(event, start));
       sceneRef.current?.dispose();
       sceneRef.current = null;
     };

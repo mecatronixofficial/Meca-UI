@@ -1,13 +1,17 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import Link from "next/link";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { TEMPLATES } from "../../data/templates";
 import { cn } from "../../lib/cn";
 import { Button } from "../ui/Button";
 import { Reveal } from "../animations/Reveal";
 import { ScaledFrame } from "../preview/ScaledFrame";
-import { SiteTemplate } from "../preview/SiteTemplate";
+
+// The sample website is a whole page of markup, script and photos. It is downloaded and rendered
+// only when this section comes near the screen, so it never weighs on the first load of the home page.
+const SiteTemplate = dynamic(() => import("../preview/SiteTemplate").then((m) => m.SiteTemplate), { ssr: false });
 
 /** Industries offered as chips on the home page. */
 const SHOWN = 10;
@@ -34,7 +38,28 @@ const domain = (company: string) => `www.${company.toLowerCase().replace(/[^a-z0
  */
 export function PreviewSwitcher({ intro }: { intro: React.ReactNode }) {
   const [slug, setSlug] = useState(TEMPLATES[0].slug);
+  const [near, setNear] = useState(false);
   const frame = useRef<HTMLDivElement>(null);
+
+  // Mount the sample site once the section is within about a screen of the viewport. The
+  // section itself is watched: its contents may be skipped by content-visibility until then.
+  useEffect(() => {
+    const target = frame.current?.closest("section") ?? frame.current;
+    if (!target || !("IntersectionObserver" in window)) {
+      setNear(true);
+      return;
+    }
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry.isIntersecting) return;
+        setNear(true);
+        io.disconnect();
+      },
+      { rootMargin: "100% 0px" },
+    );
+    io.observe(target);
+    return () => io.disconnect();
+  }, []);
   const template = TEMPLATES.find((t) => t.slug === slug) ?? TEMPLATES[0];
   const sample = samples[template.slug] ?? { company: `${template.short} Co.`, tagline: template.blurb };
 
@@ -84,9 +109,11 @@ export function PreviewSwitcher({ intro }: { intro: React.ReactNode }) {
       <Reveal className="min-w-0 lg:col-span-7" style={{ "--reveal-delay": "120ms" } as React.CSSProperties}>
         <div ref={frame}>
           <ScaledFrame url={domain(sample.company)} maxHeight={520}>
-            <div key={template.slug} className="motion-safe:animate-fade">
-              <SiteTemplate embedded template={template} brand={{ company: sample.company, color: template.color, city: "Coimbatore", tagline: sample.tagline }} />
-            </div>
+            {near && (
+              <div key={template.slug} className="motion-safe:animate-fade">
+                <SiteTemplate embedded template={template} brand={{ company: sample.company, color: template.color, city: "Coimbatore", tagline: sample.tagline }} />
+              </div>
+            )}
           </ScaledFrame>
         </div>
         <p className="mt-3 text-center text-[12.5px] text-muted-ink" aria-live="polite">

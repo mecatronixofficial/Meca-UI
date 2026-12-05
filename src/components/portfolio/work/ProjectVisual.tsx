@@ -1,4 +1,5 @@
 import Image from "next/image";
+import { skipImageOptimization } from "../../../lib/image";
 import { ArrowUpRight } from "lucide-react";
 import type { Project } from "../../../data/projects";
 import styles from "./work.module.css";
@@ -45,8 +46,8 @@ export function ProjectVisual({
             alt={image.alt}
             fill
             sizes={sizes}
-            priority={priority}
-            unoptimized={/^https?:\/\//.test(image.src)}
+            preload={priority}
+            unoptimized={skipImageOptimization(image.src)}
             className={styles.realImage}
           />
         </div>

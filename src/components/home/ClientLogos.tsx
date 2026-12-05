@@ -1,4 +1,5 @@
 import Image from "next/image";
+import { skipImageOptimization } from "../../lib/image";
 import { getClientCompanies, type ClientCompany } from "../../lib/content";
 import { cn } from "../../lib/cn";
 import { Container } from "../ui/Container";
@@ -45,7 +46,7 @@ function LogoRow({ companies, className, hidden }: { companies: ClientCompany[];
             title={company.name}
             width={160}
             height={48}
-            unoptimized
+            unoptimized={skipImageOptimization(company.img)}
             className="h-10 w-auto max-w-[9rem] object-contain opacity-60 grayscale transition-[filter,opacity] duration-300 hover:opacity-100 hover:grayscale-0"
           />
         </li>

@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import Script from "next/script";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { useSitePathname } from "../../lib/use-site-pathname";
 import { trackLeadEvent } from "../../lib/analytics";
 
 const CONSENT_KEY = "meca-analytics-consent";
@@ -18,7 +18,7 @@ export function AnalyticsPreferences() {
 
 /** No analytics request is made until the visitor opts in. */
 export default function LeadAnalytics() {
-  const pathname = usePathname();
+  const pathname = useSitePathname();
   const [consent, setConsent] = useState<"granted" | "denied" | null>(null);
   const [showChoices, setShowChoices] = useState(false);
   const [ready, setReady] = useState(false);

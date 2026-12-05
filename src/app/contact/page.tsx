@@ -32,7 +32,7 @@ export default async function ContactPage() {
   return (
     <div className={styles.page}>
       <Container>
-        <div className={styles.breadcrumbs}><Breadcrumbs crumbs={[{ path: "/contact", label: "Contact" }]} /></div>
+        <Breadcrumbs crumbs={[{ path: "/contact", label: "Contact" }]} />
         <div className={styles.workspace}>
           <aside className={styles.contactColumn} aria-label="Contact our studio">
             <div className={styles.contactCard}>

@@ -100,7 +100,8 @@ export function GoogleReviewsSection({ google, profileUrl, reviewUrl }: { google
             )}
             <div className={styles.actions}>
               <a href={writeUrl} target="_blank" rel="noopener noreferrer" className={styles.primary}>
-                <PenLine size={15} aria-hidden /> Write a review
+                {/* Named apart from the footer's "Write a review" (the on-site form), which goes elsewhere */}
+                <PenLine size={15} aria-hidden /> Write a review<span className="sr-only"> on Google</span>
               </a>
               <a href={readUrl} target="_blank" rel="noopener noreferrer" className={styles.secondary}>
                 {live ? "Read all on Google" : "See us on Google"} <ArrowUpRight size={14} aria-hidden />

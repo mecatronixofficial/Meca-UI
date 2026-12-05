@@ -6,6 +6,7 @@ export const mainNav = [
   { href: "/work", label: "Our Work" },
   { href: "/industries", label: "Industries" },
   { href: "/about", label: "About" },
+  { href: "/portfolio", label: "Portfolio" },
   { href: "/blogs", label: "Blogs" },
   { href: "/contact", label: "Contact" },
 ];
@@ -14,6 +15,7 @@ export const footerNav = {
   services: services.map((s) => ({ href: `/services/${s.slug}`, label: s.navLabel })),
   company: [
     { href: "/about", label: "About" },
+    { href: "/portfolio", label: "Portfolio" },
     { href: "/process", label: "Our Process" },
     { href: "/industries", label: "Industries" },
     { href: "/software-development-tamil-nadu", label: "Serving Tamil Nadu" },

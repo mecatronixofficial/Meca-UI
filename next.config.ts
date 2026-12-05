@@ -19,6 +19,7 @@ const nextConfig: NextConfig = {
   // Don't advertise the framework in response headers
   poweredByHeader: false,
 
+
   images: {
     // Serve modern formats for next/image (smaller files, better LCP)
     formats: ["image/avif", "image/webp"],
@@ -40,7 +41,8 @@ const nextConfig: NextConfig = {
         permanent: true,
       },
       { source: "/ourworld", destination: "/about", permanent: true },
-      { source: "/portfolio", destination: "/work", permanent: true },
+      // /portfolio is now its own page (the company portfolio); the profile's first address points there
+      { source: "/company-profile", destination: "/portfolio", permanent: true },
       { source: "/openline", destination: "/contact", permanent: true },
       // Articles moved from /insights to /blogs
       { source: "/insights", destination: "/blogs", permanent: true },

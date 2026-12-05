@@ -3,7 +3,7 @@
 import dynamic from "next/dynamic";
 import localFont from "next/font/local";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { useSitePathname } from "../../lib/use-site-pathname";
 import { ArrowRight } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { cn } from "../../lib/cn";
@@ -105,7 +105,7 @@ const nearest = (from: number, target: number) => target + Math.round((from - ta
  * `board.intervalMinutes`. Clicking the board opens `board.link`. Not shown on the preview pages.
  */
 export default function MecaAssistant({ board = null }: { board?: MecaBoard | null }) {
-  const pathname = usePathname();
+  const pathname = useSitePathname();
   const [open, setOpen] = useState(false);
   /** The board is up / being shaken. */
   const [sign, setSign] = useState(false);

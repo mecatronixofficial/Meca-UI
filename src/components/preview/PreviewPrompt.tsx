@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { useSitePathname } from "../../lib/use-site-pathname";
 import { useEffect, useRef, useState, type CSSProperties, type Ref } from "react";
 import { ArrowRight, Sparkles, X } from "lucide-react";
 import { cn } from "../../lib/cn";
@@ -44,7 +44,7 @@ type Phase = "hidden" | "open" | "closing" | "waiting" | "gone";
  * laptop up and carries it home (and keeps holding it for three days).
  */
 export default function PreviewPrompt() {
-  const pathname = usePathname() ?? "";
+  const pathname = useSitePathname();
   const [phase, setPhase] = useState<Phase>("hidden");
   const laptopRef = useRef<HTMLDivElement>(null);
   const skip = pathname.startsWith("/preview") || pathname.startsWith("/contact");

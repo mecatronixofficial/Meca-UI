@@ -32,11 +32,9 @@ export function PageHero({
       </div>
 
       <Container className="pb-20 pt-10 sm:pb-24 lg:pb-28 lg:pt-14">
-        <div className="motion-safe:animate-fade">
-          <Breadcrumbs crumbs={crumbs} />
-        </div>
+        <Breadcrumbs crumbs={crumbs} />
 
-        <div className={cn("mt-14 grid gap-12 lg:mt-20", !!aside && "lg:grid-cols-12 lg:items-end")}>
+        <div className={cn("grid gap-12", !!aside && "lg:grid-cols-12 lg:items-end")}>
           <div className={cn(!!aside && "lg:col-span-7")}>
             <Eyebrow className="motion-safe:animate-rise">{eyebrow}</Eyebrow>
             <h1 className="text-h1 mt-6 max-w-5xl text-ink motion-safe:animate-lift" style={delay(60)}>

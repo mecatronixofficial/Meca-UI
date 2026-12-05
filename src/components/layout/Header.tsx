@@ -2,9 +2,9 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { useSitePathname } from "../../lib/use-site-pathname";
 import { useCallback, useEffect, useId, useRef, useState, type ReactNode } from "react";
-import { AnimatePresence, MotionConfig, motion } from "framer-motion";
+import { AnimatePresence, LazyMotion, MotionConfig, m } from "framer-motion";
 import { ArrowRight, ArrowUpRight, ChevronDown, Code2, Mail, MessageCircle, Phone, Sparkles } from "lucide-react";
 import { mainNav } from "../../data/navigation";
 import { whatsappLink } from "../../lib/site-contact";
@@ -30,6 +30,9 @@ const isActive = (pathname: string, href: string) =>
 
 const spring = { type: "spring", stiffness: 380, damping: 32 } as const;
 
+/** The animation engine arrives in its own chunk right after the page loads (nothing animates before then). */
+const loadMotionFeatures = () => import("./motion-features").then((mod) => mod.default);
+
 /** Label that rolls up on hover of the nearest `group/nav` ancestor */
 function Roll({ children }: { children: ReactNode }) {
   return (
@@ -44,7 +47,7 @@ function Roll({ children }: { children: ReactNode }) {
 
 export default function Header() {
   const contact = useSiteContact();
-  const pathname = usePathname();
+  const pathname = useSitePathname();
   const [scrolled, setScrolled] = useState(false);
   const [expanded, setExpanded] = useState(false); // full bar brought back while scrolled
   const [focusInside, setFocusInside] = useState(false);
@@ -190,6 +193,7 @@ export default function Header() {
   );
 
   return (
+    <LazyMotion features={loadMotionFeatures} strict>
     <MotionConfig reducedMotion="user">
       <a
         href="#main"
@@ -202,7 +206,7 @@ export default function Header() {
         <AnimatePresence initial={false}>
           {island ? (
             /* ---------------- Logo island ---------------- */
-            <motion.button
+            <m.button
               key="island"
               type="button"
               aria-label="Show navigation"
@@ -214,7 +218,7 @@ export default function Header() {
               transition={spring}
               className="pointer-events-auto absolute left-1/2 top-2.5 flex h-[52px] -translate-x-1/2 items-center rounded-full bg-white/90 pl-2 pr-5 shadow-[0_14px_34px_-12px_rgb(225_6_0/0.45),0_2px_6px_-2px_rgb(110_10_15/0.12)] ring-1 ring-accent/15 backdrop-blur-xl backdrop-saturate-150"
             >
-              <motion.span layoutId="brand" transition={spring} className="flex items-center gap-2.5">
+              <m.span layoutId="brand" transition={spring} className="flex items-center gap-2.5">
                 <span className="flex size-9 items-center justify-center rounded-full bg-accent-soft ring-1 ring-accent/15">
                   <Image src={site.logo} alt="" width={site.logoWidth} height={site.logoHeight} className="h-5 w-auto" />
                 </span>
@@ -222,11 +226,11 @@ export default function Header() {
                   <span className="font-display text-[15px] font-semibold tracking-[0.08em] text-accent-strong">MECATRONIX</span>
                   <span className="mt-1 font-mono text-[7.5px] tracking-[0.28em] text-accent/75">SOFTWARE DEVELOPMENT</span>
                 </span>
-              </motion.span>
-            </motion.button>
+              </m.span>
+            </m.button>
           ) : (
             /* ---------------- Full bar ---------------- */
-            <motion.div
+            <m.div
               key="bar"
               initial={{ y: -80 }}
               animate={{ y: 0 }}
@@ -249,9 +253,9 @@ export default function Header() {
             >
               {/* Logo */}
               <div className="flex shrink-0 items-center pl-4 pr-4 sm:pl-6 lg:pr-6 xl:pl-[max(2.5rem,calc((100vw-1320px)/2+2.5rem))]">
-                <motion.div layoutId="brand" transition={spring}>
+                <m.div layoutId="brand" transition={spring}>
                   <Logo priority tone="brand" />
-                </motion.div>
+                </m.div>
               </div>
 
               {/* Desktop navigation */}
@@ -429,7 +433,7 @@ export default function Header() {
                   </span>
                 </button>
               </div>
-            </motion.div>
+            </m.div>
           )}
         </AnimatePresence>
       </header>
@@ -557,5 +561,6 @@ export default function Header() {
         </div>
       </div>
     </MotionConfig>
+    </LazyMotion>
   );
 }

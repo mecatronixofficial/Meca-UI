@@ -27,6 +27,7 @@ export const ROUTES: {
   { path: "/work", label: "Our Work", priority: 0.8, changeFrequency: "monthly" },
   { path: "/industries", label: "Industries", priority: 0.7, changeFrequency: "monthly" },
   { path: "/about", label: "About", priority: 0.7, changeFrequency: "monthly" },
+  { path: "/portfolio", label: "Portfolio", priority: 0.7, changeFrequency: "monthly" },
   { path: "/process", label: "Process", priority: 0.6, changeFrequency: "yearly" },
   { path: "/blogs", label: "Blogs", priority: 0.7, changeFrequency: "weekly" },
   { path: "/preview", label: "Website preview", priority: 0.7, changeFrequency: "monthly" },

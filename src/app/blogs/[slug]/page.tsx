@@ -95,7 +95,7 @@ export default async function ArticlePage({ params }: Props) {
         </div>
         <Container className="pb-20 pt-10 lg:pb-24 lg:pt-14">
           <Breadcrumbs crumbs={[{ path: "/blogs", label: "Blogs" }, { path, label: article.title }]} />
-          <div className="mx-auto mt-14 max-w-3xl text-center lg:mt-20">
+          <div className="mx-auto max-w-3xl text-center">
             <p className="text-label text-accent-ink motion-safe:animate-rise">{article.category}</p>
             <h1 className="text-h1 mt-6 motion-safe:animate-lift" style={{ animationDelay: "60ms" }}>{article.title}</h1>
             <p className="mt-8 text-[14.5px] text-muted-ink motion-safe:animate-rise" style={{ animationDelay: "140ms" }}>

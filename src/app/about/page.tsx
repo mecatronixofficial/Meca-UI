@@ -10,6 +10,7 @@ import { getProjects, getTeam } from "../../lib/content";
 import { getSiteContact } from "../../lib/site-contact.server";
 import { pageMetadata } from "../../lib/seo";
 import { Container } from "../../components/ui/Container";
+import { Breadcrumbs } from "../../components/ui/Breadcrumbs";
 import { Button, ArrowLink } from "../../components/ui/Button";
 import { principleIcons, serviceIcons } from "../../components/ui/icons";
 import { ProjectCard } from "../../components/portfolio/ProjectCard";
@@ -35,9 +36,7 @@ export default async function AboutPage() {
     <div className={styles.page}>
       <section className={styles.hero} aria-labelledby="about-title">
         <Container>
-          <nav aria-label="Breadcrumb" className={styles.breadcrumb}>
-            <Link href="/">Home</Link><span aria-hidden>/</span><span aria-current="page">About us</span>
-          </nav>
+          <Breadcrumbs crumbs={[{ path: "/about", label: "About us" }]} />
           <div className={styles.heroGrid}>
             <div className={styles.heroCopy}>
               <p className={styles.eyebrow}><span /> THE PEOPLE BEHIND THE SOFTWARE</p>
@@ -46,6 +45,7 @@ export default async function AboutPage() {
               <div className={styles.heroActions}>
                 <Button href="/contact" size="lg" arrow>Let’s build together</Button>
                 <a href="#our-story" className={styles.storyLink}>Get to know us <ArrowDown aria-hidden size={16} /></a>
+                <Link href="/portfolio" className={styles.storyLink}>Our portfolio <ArrowUpRight aria-hidden size={16} /></Link>
               </div>
               <div className={styles.heroLocation}><MapPin aria-hidden size={15} /><span>Rooted in {contact.address.city}. Building beyond borders.</span></div>
             </div>

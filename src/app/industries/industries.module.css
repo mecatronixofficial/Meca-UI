@@ -3116,3 +3116,8 @@
     transition: none;
   }
 }
+
+/* No breadcrumb above the hero copy any more: keep only a small gap under the header (all breakpoints) */
+.heroGrid {
+  padding-top: 16px;
+}

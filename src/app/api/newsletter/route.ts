@@ -5,7 +5,7 @@ import { backendBaseUrl, siteHeaders } from "../../../lib/backend";
 
 /**
  * Newsletter sign-up (POST /api/newsletter) -> mec-api /news/add.
- * Subscribers appear in the admin panel and receive voucher emails.
+ * Subscribers appear in the admin panel and receive the newsletter.
  */
 
 const schema = z.object({

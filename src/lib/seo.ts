@@ -27,7 +27,6 @@ export const ROUTES: {
   { path: "/work", label: "Our Work", priority: 0.8, changeFrequency: "monthly" },
   { path: "/industries", label: "Industries", priority: 0.7, changeFrequency: "monthly" },
   { path: "/about", label: "About", priority: 0.7, changeFrequency: "monthly" },
-  { path: "/portfolio", label: "Portfolio", priority: 0.7, changeFrequency: "monthly" },
   { path: "/process", label: "Process", priority: 0.6, changeFrequency: "yearly" },
   { path: "/blogs", label: "Blogs", priority: 0.7, changeFrequency: "weekly" },
   { path: "/preview", label: "Website preview", priority: 0.7, changeFrequency: "monthly" },
@@ -264,7 +263,19 @@ export function faqJsonLd(faqs: { q: string; a: string }[]) {
   };
 }
 
-export function articleJsonLd(a: { title: string; description: string; path: string; published: string; author: string }) {
+export function articleJsonLd(a: {
+  title: string;
+  description: string;
+  path: string;
+  published: string;
+  author: string;
+  /** Category, e.g. "ERP & Operations" */
+  section?: string;
+  /** Absolute cover image URL; the generated OG image is listed too */
+  image?: string;
+  words?: number;
+}) {
+  const og = `${SITE_URL}${ogImage(a.title).url}`;
   return {
     "@context": "https://schema.org",
     "@type": "BlogPosting",
@@ -275,7 +286,9 @@ export function articleJsonLd(a: { title: string; description: string; path: str
     datePublished: a.published,
     dateModified: a.published,
     inLanguage: "en-IN",
-    image: `${SITE_URL}${ogImage(a.title).url}`,
+    image: a.image ? [a.image, og] : og,
+    ...(a.section ? { articleSection: a.section } : {}),
+    ...(a.words ? { wordCount: a.words } : {}),
     author: { "@type": "Organization", name: a.author, url: SITE_URL },
     publisher: { "@id": `${SITE_URL}/#organization` },
   };
@@ -289,5 +302,58 @@ export function caseStudyJsonLd(p: { client: string; description: string; path: 
     description: p.description,
     url: `${SITE_URL}${p.path}`,
     creator: { "@id": `${SITE_URL}/#organization` },
+  };
+}
+
+const EMPLOYMENT_TYPES: [RegExp, string][] = [
+  [/full[\s-]?time/i, "FULL_TIME"],
+  [/part[\s-]?time/i, "PART_TIME"],
+  [/intern/i, "INTERN"],
+  [/contract|freelance/i, "CONTRACTOR"],
+  [/temp/i, "TEMPORARY"],
+];
+
+const escapeHtml = (text: string) => text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+
+/**
+ * schema.org JobPosting for one open role (/careers), so it can be listed in Google's job search.
+ * Roles without a posted date are skipped: Google requires one.
+ */
+export function jobPostingJsonLd(
+  role: { slug: string; title: string; team: string; type: string; location: string; summary: string; responsibilities: string[]; requirements: string[]; niceToHave: string[]; datePosted?: string; experience: string },
+  site: SiteContact,
+) {
+  if (!role.datePosted) return null;
+  const section = (title: string, items: string[]) => (items.length ? `<p><strong>${title}</strong></p><ul>${items.map((i) => `<li>${escapeHtml(i)}</li>`).join("")}</ul>` : "");
+  const employmentType = EMPLOYMENT_TYPES.find(([pattern]) => pattern.test(role.type))?.[1];
+  const remote = /remote/i.test(role.location);
+  return {
+    "@context": "https://schema.org",
+    "@type": "JobPosting",
+    title: role.title,
+    description: [`<p>${escapeHtml(role.summary)}</p>`, section("What you'll do", role.responsibilities), section("What we're looking for", role.requirements), section("Nice to have", role.niceToHave)].join(""),
+    datePosted: role.datePosted,
+    url: `${SITE_URL}/careers/${role.slug}`,
+    ...(employmentType ? { employmentType } : {}),
+    ...(role.experience ? { experienceRequirements: role.experience } : {}),
+    occupationalCategory: role.team || undefined,
+    hiringOrganization: { "@type": "Organization", "@id": `${SITE_URL}/#organization`, name: COMPANY_NAME, sameAs: SITE_URL, logo: `${SITE_URL}${LOGO_PATH}` },
+    ...(remote
+      ? { jobLocationType: "TELECOMMUTE", applicantLocationRequirements: { "@type": "Country", name: "India" } }
+      : {
+          jobLocation: {
+            "@type": "Place",
+            address: {
+              "@type": "PostalAddress",
+              streetAddress: site.address.street || undefined,
+              addressLocality: site.address.city || "Coimbatore",
+              addressRegion: site.address.state || "Tamil Nadu",
+              postalCode: site.address.pincode || undefined,
+              addressCountry: "IN",
+            },
+          },
+        }),
+    // Each role page has its own application form
+    directApply: true,
   };
 }

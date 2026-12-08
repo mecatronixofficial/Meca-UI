@@ -79,8 +79,8 @@ function FooterColumn({ index, title, links }: { index: string; title: string; l
   );
 }
 
-/** One channel in the contact strip; `motion` picks how its icon moves (see footer-contact.module.css). */
-function ContactCard({
+/** One channel in the contact panel; `motion` picks how its icon moves (see footer-contact.module.css). */
+function ContactTile({
   href,
   icon: Icon,
   label,
@@ -96,9 +96,9 @@ function ContactCard({
   external?: boolean;
 }) {
   return (
-    <a href={href} {...(external ? { target: "_blank", rel: "noopener noreferrer" } : {})} className={contactStyles.cell}>
+    <a href={href} {...(external ? { target: "_blank", rel: "noopener noreferrer" } : {})} className={contactStyles.tile}>
       <span aria-hidden className={cn(contactStyles.icon, motion !== "typing" && contactStyles[motion])}>
-        <Icon className="size-[18px]" strokeWidth={1.9} />
+        <Icon className="size-4" strokeWidth={2} />
         {motion === "typing" && (
           <span className={contactStyles.typing}>
             <i />
@@ -107,11 +107,11 @@ function ContactCard({
           </span>
         )}
       </span>
-      <span className="min-w-0 leading-tight">
-        <span className="block font-mono text-[10.5px] uppercase tracking-[0.14em] text-muted">{label}</span>
-        <span className={cn(contactStyles.value, "mt-1 block text-[clamp(0.85rem,0.8rem+0.25vw,0.98rem)] font-semibold text-ink [overflow-wrap:anywhere]")}>{value}</span>
-      </span>
       <ArrowUpRight aria-hidden className={cn(contactStyles.arrow, "size-4")} />
+      <span className="min-w-0 leading-tight">
+        <span className={cn(contactStyles.label, "block font-mono text-[10px] uppercase tracking-[0.16em]")}>{label}</span>
+        <span className="mt-1 block text-[13.5px] font-semibold [overflow-wrap:anywhere]">{value}</span>
+      </span>
     </a>
   );
 }
@@ -164,23 +164,30 @@ export default async function Footer() {
       <Container className="pt-10 lg:pt-14">
         {/* Contact */}
         <HideOn paths={COMPACT_FOOTER_PATHS}>
-        <div className="border-b border-line pb-8 lg:pb-10">
-          <div className={cn(contactStyles.strip, "grid divide-y divide-line lg:grid-cols-[auto_1.45fr_1fr_1fr] lg:divide-x lg:divide-y-0")}>
-            <div className="flex items-center gap-2.5 bg-paper/70 px-4 py-3 lg:pr-6">
-              <span className="relative flex size-2 shrink-0">
-                <span className="absolute inset-0 rounded-full bg-accent motion-safe:animate-ping" />
-                <span className="relative size-2 rounded-full bg-accent" />
-              </span>
-              <span className="leading-tight">
-                <span className="block font-display text-[15px] font-semibold text-ink">Start a conversation</span>
-                <span className="block text-[12px] text-muted-ink">We usually reply within a day</span>
-              </span>
+          <div className="border-b border-line pb-8 lg:pb-10">
+            <div className={cn(contactStyles.panel, "grid gap-5 p-5 sm:p-6 lg:grid-cols-[1fr_1.9fr] lg:items-center lg:gap-8 lg:px-7 lg:py-6")}>
+              <div>
+                <p className="inline-flex items-center gap-2 rounded-full border border-white/12 bg-white/5 px-2.5 py-1 text-[11.5px] text-white/75">
+                  <span className="relative flex size-2 shrink-0">
+                    <span className="absolute inset-0 rounded-full bg-accent-glow motion-safe:animate-ping" />
+                    <span className="relative size-2 rounded-full bg-accent-glow" />
+                  </span>
+                  We usually reply within a day
+                </p>
+                <p className="mt-3 font-display text-[clamp(1.3rem,1.05rem+0.9vw,1.7rem)] font-semibold leading-[1.12] tracking-[-0.03em] [text-wrap:balance]">
+                  Let&apos;s talk about <span className="text-accent-glow">your project.</span>
+                </p>
+                <p className="mt-2 max-w-sm text-[13.5px] leading-relaxed text-white/60">
+                  Pick whichever is easiest: send an email, give us a call or message us on WhatsApp.
+                </p>
+              </div>
+              <div className="grid gap-2.5 sm:grid-cols-3">
+                <ContactTile href={`mailto:${contact.email}`} icon={Send} label="Email us" value={contact.email} motion="plane" />
+                <ContactTile href={`tel:${contact.phone}`} icon={Phone} label="Call us" value={contact.phoneDisplay} motion="ring" />
+                <ContactTile href={whatsappLink(contact)} icon={MessageCircle} label="WhatsApp" value="Chat with our team" motion="typing" external />
+              </div>
             </div>
-            <ContactCard href={`mailto:${contact.email}`} icon={Send} label="Email us" value={contact.email} motion="plane" />
-            <ContactCard href={`tel:${contact.phone}`} icon={Phone} label="Call us" value={contact.phoneDisplay} motion="ring" />
-            <ContactCard href={whatsappLink(contact)} icon={MessageCircle} label="WhatsApp" value="Chat with our team" motion="typing" external />
           </div>
-        </div>
         </HideOn>
 
         {/* Brand + navigation */}

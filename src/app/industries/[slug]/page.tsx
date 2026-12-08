@@ -2,10 +2,12 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowUpRight } from "lucide-react";
-import { industries } from "../../../data/industries";
+import { industries, industryDetails } from "../../../data/industries";
 import { getService } from "../../../data/services";
 import { getProjects } from "../../../lib/content";
-import { pageMetadata } from "../../../lib/seo";
+import { faqJsonLd, pageMetadata } from "../../../lib/seo";
+import JsonLd from "../../../components/seo/JsonLd";
+import { Faq } from "../../../components/sections/Faq";
 import { PageHero } from "../../../components/sections/PageHero";
 import { ContactCTA } from "../../../components/sections/ContactCTA";
 import { Container, Section } from "../../../components/ui/Container";
@@ -25,10 +27,12 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const current = industries.find((item) => item.slug === slug);
   if (!current) notFound();
+  const detail = industryDetails[current.slug];
   return pageMetadata({
-    title: `${current.name} Software Solutions`,
-    description: current.useCase,
+    title: detail?.seo.title ?? `${current.name} Software Solutions`,
+    description: detail?.seo.description ?? current.useCase,
     path: `/industries/${current.slug}`,
+    keywords: detail?.seo.keywords,
   });
 }
 
@@ -37,6 +41,7 @@ export default async function IndustryPage({ params }: Props) {
   const industry = industries.find((item) => item.slug === slug);
   if (!industry) notFound();
   const Icon = industryIcons[industry.icon];
+  const detail = industryDetails[industry.slug];
   const relatedWork = (await getProjects()).filter((project) => project.industryKey === slug);
 
   return (
@@ -44,7 +49,7 @@ export default async function IndustryPage({ params }: Props) {
       <PageHero
         crumbs={[{ path: "/industries", label: "Industries" }, { path: `/industries/${slug}`, label: industry.name }]}
         eyebrow="Industry solutions"
-        title={<>{industry.name} <span className="text-gradient">software solutions.</span></>}
+        title={detail ? <>{detail.heading[0]} <span className="text-gradient">{detail.heading[1]}</span></> : <>{industry.name} <span className="text-gradient">software solutions.</span></>}
         intro={industry.intro}
         aside={
           <div className="rounded-panel border border-line bg-paper p-8">
@@ -59,6 +64,26 @@ export default async function IndustryPage({ params }: Props) {
           <Button href="/industries" variant="outline-light">All industries</Button>
         </div>
       </PageHero>
+
+      {detail && <JsonLd data={faqJsonLd(detail.faqs)} />}
+
+      {detail && (
+        <Section labelledBy="challenges-title" tone="paper">
+          <Container>
+            <p className="text-label text-accent-ink">Common problems</p>
+            <h2 id="challenges-title" className="text-h2 mt-4 max-w-3xl text-ink">The problems we hear most.</h2>
+            <ul className="mt-10 grid gap-4 md:grid-cols-3">
+              {detail.challenges.map((challenge, i) => (
+                <li key={challenge.title} className="rounded-panel border border-line bg-white p-7">
+                  <span className="font-mono text-sm text-accent-ink">{String(i + 1).padStart(2, "0")}</span>
+                  <h3 className="text-h3 mt-4 text-ink">{challenge.title}</h3>
+                  <p className="mt-3 leading-relaxed text-muted-ink">{challenge.text}</p>
+                </li>
+              ))}
+            </ul>
+          </Container>
+        </Section>
+      )}
 
       <Section labelledBy="workflows-title">
         <Container>
@@ -109,6 +134,8 @@ export default async function IndustryPage({ params }: Props) {
           </Container>
         </Section>
       )}
+
+      {detail && <Faq faqs={detail.faqs} title="Your questions, answered" />}
 
       <Section labelledBy="industries-title">
         <Container>

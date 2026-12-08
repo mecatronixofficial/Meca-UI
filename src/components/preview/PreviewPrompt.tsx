@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useSitePathname } from "../../lib/use-site-pathname";
 import { useEffect, useRef, useState, type CSSProperties, type Ref } from "react";
 import { ArrowRight, Sparkles, X } from "lucide-react";
+import { brandLogo } from "../../lib/brand";
 import { cn } from "../../lib/cn";
 import styles from "./laptop.module.css";
 
@@ -38,7 +39,7 @@ const BUSINESSES: [label: string, color: string][] = [
 type Phase = "hidden" | "open" | "closing" | "waiting" | "gone";
 
 /**
- * "Preview your own website" notification: a tiny 3D laptop that rises in at the bottom-left,
+ * "Preview your own website" notification: a small 3D laptop that rises in at the bottom-left,
  * opens its lid and types the kinds of business it can build a site for.
  * Closing it doesn't just hide it: the lid shuts and MECA the robot runs over, picks the
  * laptop up and carries it home (and keeps holding it for three days).
@@ -122,7 +123,7 @@ export default function PreviewPrompt() {
               aria-label="Close"
               // The widget is scaled down (laptop.module.css), so the tap area is larger than the
               // circle you see: at least 24px on screen, with the circle itself unchanged
-              className="group/close grid size-12 place-items-center rounded-full text-muted sm:size-10"
+              className="group/close grid size-14 place-items-center rounded-full text-muted sm:size-12"
             >
               <span className="grid size-12 place-items-center rounded-full border border-line bg-white shadow-soft group-hover/close:text-accent-ink sm:size-7">
                 <X aria-hidden className="size-3.5" />
@@ -147,20 +148,60 @@ export default function PreviewPrompt() {
 /** Wrap LaptopVisual in an element with this class to give it its 3D perspective. */
 export const laptopSceneClass = styles.scene;
 
+/** Keyboard rows on the deck: key widths in grid columns (14 columns, the last row has the space bar). */
+const KEY_ROWS = [
+  [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1],
+  [1.5, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1.5],
+  [1.75, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2.25],
+  [2.25, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2.75],
+  [1, 1, 1, 1.5, 5, 1.5, 1, 1, 1],
+];
+
 /**
- * The 3D laptop: the lid opens on mount and the screen types business names.
- * Natural size is about 264 x 200px; scale it with a transform.
+ * The 3D laptop, built from real faces (CSS 3D): a lid with thickness and a branded back,
+ * and a keyboard deck with keys, trackpad, front and side edges, seen at a three-quarter angle.
+ * The lid opens on mount and the screen types business names.
+ * Natural size is about 264 x 216px; scale it with a transform.
  */
 export function LaptopVisual({ ref }: { ref?: Ref<HTMLDivElement> }) {
   return (
     <div ref={ref} className={styles.laptop} aria-hidden>
-      <div className={styles.lid}>
-        <div className={styles.screen}>
-          <Screen />
+      <div className={styles.rig}>
+        <div className={styles.shadow} />
+
+        {/* Base: top (keyboard + trackpad), front lip and sides */}
+        <div className={styles.deckTop}>
+          <div className={styles.keys}>
+            {KEY_ROWS.map((row, r) => (
+              <div key={r} className={styles.keyRow}>
+                {row.map((w, k) => (
+                  <i key={k} style={{ flexGrow: w }} />
+                ))}
+              </div>
+            ))}
+          </div>
+          <div className={styles.pad} />
+        </div>
+        <div className={styles.deckFront} />
+        <div className={cn(styles.deckSide, styles.deckSideL)} />
+        <div className={cn(styles.deckSide, styles.deckSideR)} />
+
+        {/* Lid: screen in front, branded back, edges for thickness. Hinged at the deck's back edge. */}
+        <div className={styles.lid}>
+          <div className={styles.bezel}>
+            <div className={styles.screen}>
+              <Screen />
+            </div>
+          </div>
+          <div className={styles.lidBack}>
+            {/* eslint-disable-next-line @next/next/no-img-element -- tiny decorative mark */}
+            <img src={brandLogo.src} alt="" width={22} height={26} className={styles.lidLogo} />
+          </div>
+          <div className={cn(styles.lidEdge, styles.lidEdgeT)} />
+          <div className={cn(styles.lidEdge, styles.lidEdgeL)} />
+          <div className={cn(styles.lidEdge, styles.lidEdgeR)} />
         </div>
       </div>
-      <div className={styles.deck} />
-      <div className={styles.lip} />
     </div>
   );
 }

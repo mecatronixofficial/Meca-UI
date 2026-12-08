@@ -5,6 +5,7 @@ import JsonLd from "../components/seo/JsonLd";
 import { Faq } from "../components/sections/Faq";
 import { LocalExpertise } from "../components/home/LocalExpertise";
 import { Hero } from "../components/home/Hero";
+import { HomeBanners } from "../components/home/HomeBanners";
 import { Intro } from "../components/home/Intro";
 import { ClientLogos } from "../components/home/ClientLogos";
 import { ServicesSection } from "../components/home/ServicesSection";
@@ -15,6 +16,7 @@ import { Testimonials } from "../components/home/Testimonials";
 import { InsightsSection } from "../components/home/InsightsSection";
 import { KuralOfTheDay } from "../components/home/KuralOfTheDay";
 import { PreviewSection } from "../components/home/PreviewSection";
+import { SocialRail } from "../components/home/SocialRail";
 import { ContactCTA } from "../components/sections/ContactCTA";
 
 export const metadata: Metadata = pageMetadata({
@@ -44,7 +46,9 @@ export default function Page() {
   return (
     <>
       <JsonLd data={faqJsonLd(localFaqs)} />
+      <SocialRail />
       <Hero />
+      <HomeBanners />
       <KuralOfTheDay />
       <ClientLogos />
       <Intro />

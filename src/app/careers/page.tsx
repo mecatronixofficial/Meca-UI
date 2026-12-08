@@ -1,8 +1,11 @@
 import type { CSSProperties } from "react";
 import type { Metadata } from "next";
 import Image from "next/image";
-import { ArrowDown, ArrowUpRight, BriefcaseBusiness, Check, Clock, GraduationCap, Mail, MapPin, MessageCircle, Sparkles } from "lucide-react";
-import { hiringSteps, perks, roles, type Role } from "../../data/careers";
+import Link from "next/link";
+import { ArrowDown, ArrowUpRight, BriefcaseBusiness, Check, Clock, GraduationCap, MapPin, MessageCircle, Sparkles, Timer, Users } from "lucide-react";
+import { hiringSteps, perks } from "../../data/careers";
+import { getJobOpenings } from "../../lib/content";
+import { skipImageOptimization } from "../../lib/image";
 import { pageMetadata } from "../../lib/seo";
 import { whatsappLink } from "../../lib/site-contact";
 import { getSiteContact } from "../../lib/site-contact.server";
@@ -10,36 +13,42 @@ import { Container } from "../../components/ui/Container";
 import { Button } from "../../components/ui/Button";
 import { Breadcrumbs } from "../../components/ui/Breadcrumbs";
 import { Reveal } from "../../components/animations/Reveal";
+import { ApplyForm } from "../../components/careers/ApplyForm";
 import styles from "./careers.module.css";
 
 export const metadata: Metadata = pageMetadata({
-  title: "Careers at Mecatronix — Jobs in Coimbatore",
+  title: "Careers — Software Jobs in Coimbatore",
   description:
-    "Join Mecatronix in Coimbatore. Open roles: Telecalling Executive, Graphic Designer and Full Stack Developer. Build websites, software and apps for real businesses.",
+    "Software, design and sales jobs in Coimbatore. See open roles at Mecatronix, apply online in minutes, and build websites and apps for real businesses.",
   path: "/careers",
-  keywords: ["jobs in Coimbatore", "telecalling executive jobs Coimbatore", "graphic designer jobs Coimbatore", "full stack developer jobs Coimbatore"],
+  keywords: ["jobs in Coimbatore", "software jobs Coimbatore", "developer jobs Coimbatore", "Mecatronix careers"],
   socialTitle: "Build what's next with Mecatronix",
 });
 
 const stagger = (i: number) => ({ "--reveal-delay": `${(i % 3) * 80}ms` }) as CSSProperties;
 
+const facts = [
+  { icon: MapPin, label: "On-site", text: "Coimbatore studio" },
+  { icon: Timer, label: "3 minutes", text: "to apply online" },
+  { icon: Users, label: "5 working days", text: "to hear back" },
+];
+
 export default async function CareersPage() {
-  const contact = await getSiteContact();
-  const apply = (role: Role) => ({
-    whatsapp: whatsappLink(contact, `Hi Mecatronix, I'd like to apply for the ${role.title} role. I'll share my CV here.`),
-    email: `mailto:${contact.email}?subject=${encodeURIComponent(`Application: ${role.title}`)}`,
-  });
+  // Open roles come from the admin panel (Careers); each has its own page with the apply form
+  const [contact, roles] = await Promise.all([getSiteContact(), getJobOpenings()]);
+  const hiring = roles.length > 0;
 
   return (
     <div className={styles.page}>
+      <Breadcrumbs crumbs={[{ path: "/careers", label: "Careers" }]} />
+
       {/* ---------- Hero ---------- */}
       <section className={styles.hero} aria-labelledby="careers-title">
         <Container>
-          <Breadcrumbs crumbs={[{ path: "/careers", label: "Careers" }]} />
           <div className={styles.heroGrid}>
             <Reveal>
               <p className={styles.tag}>
-                <i aria-hidden="true" /> CAREERS · WE&apos;RE HIRING
+                <i aria-hidden="true" /> {hiring ? <>CAREERS · WE&apos;RE HIRING</> : "CAREERS"}
               </p>
               <h1 id="careers-title" className={styles.title}>
                 Build what&apos;s next <span className="text-shimmer">with us.</span>
@@ -49,13 +58,25 @@ export default async function CareersPage() {
                 brands or write the code — and see your work go live.
               </p>
               <div className="mt-6 flex flex-wrap items-center gap-3">
-                <Button href="#open-roles" arrow>
-                  See open roles
+                <Button href={hiring ? "#open-roles" : "#apply"} arrow>
+                  {hiring ? "See open roles" : "Send your application"}
                 </Button>
-                <span className={styles.count}>
-                  <b>{String(roles.length).padStart(2, "0")}</b> open positions
-                </span>
+                {hiring && (
+                  <span className={styles.count}>
+                    <b>{String(roles.length).padStart(2, "0")}</b> open {roles.length === 1 ? "position" : "positions"}
+                  </span>
+                )}
               </div>
+              <ul className={styles.facts}>
+                {facts.map(({ icon: Icon, label, text }) => (
+                  <li key={label}>
+                    <Icon size={16} aria-hidden="true" />
+                    <span>
+                      <b>{label}</b> {text}
+                    </span>
+                  </li>
+                ))}
+              </ul>
             </Reveal>
             <Reveal className={styles.heroMedia} style={{ "--reveal-delay": "120ms" } as CSSProperties}>
               <Image src="/assets/careers/team.jpg" alt="The team planning a project together" fill preload sizes="(min-width: 1024px) 560px, 100vw" className={styles.heroImg} />
@@ -67,13 +88,13 @@ export default async function CareersPage() {
               </span>
             </Reveal>
           </div>
-          <a href="#open-roles" className={styles.scroll}>
-            <ArrowDown size={14} aria-hidden="true" /> Scroll to open roles
+          <a href={hiring ? "#open-roles" : "#apply"} className={styles.scroll}>
+            <ArrowDown size={14} aria-hidden="true" /> {hiring ? "Scroll to open roles" : "Scroll to apply"}
           </a>
         </Container>
       </section>
 
-      {/* ---------- Open roles: cards ---------- */}
+      {/* ---------- Open roles: each card opens the role page with its apply form ---------- */}
       <section id="open-roles" className={styles.section} aria-labelledby="roles-title">
         <Container>
           <Reveal className={styles.head}>
@@ -85,133 +106,79 @@ export default async function CareersPage() {
                 Find your place <span className="text-shimmer">on the team.</span>
               </h2>
             </div>
-            <p className={styles.headText}>Pick a role to read what you&apos;ll do and what we&apos;re looking for, then apply on WhatsApp or by email.</p>
+            {hiring && <p className={styles.headText}>Open a role to read what you&apos;ll do and what we&apos;re looking for, then apply online with your CV.</p>}
           </Reveal>
 
-          <ul className={styles.roleGrid}>
-            {roles.map((role, i) => (
-              <Reveal as="li" key={role.slug} style={stagger(i)}>
-                <a href={`#${role.slug}`} className={styles.roleCard}>
-                  <span className={styles.roleMedia}>
-                    <Image src={role.image} alt="" fill sizes="(min-width: 1024px) 400px, (min-width: 640px) 50vw, 100vw" className={styles.roleImg} />
-                    <span className={styles.roleTeam}>{role.team}</span>
-                  </span>
-                  <span className={styles.roleBody}>
-                    <span className={styles.roleTitle}>{role.title}</span>
-                    <span className={styles.meta}>
-                      <span>
-                        <Clock size={13} aria-hidden="true" /> {role.type}
-                      </span>
-                      <span>
-                        <MapPin size={13} aria-hidden="true" /> {role.location}
-                      </span>
-                      <span>
-                        <GraduationCap size={13} aria-hidden="true" /> {role.experience}
-                      </span>
+          {hiring ? (
+            <ul className={styles.roleGrid}>
+              {roles.map((role, i) => (
+                <Reveal as="li" key={role.slug} style={stagger(i)}>
+                  <Link href={`/careers/${role.slug}`} className={styles.roleCard} aria-label={`${role.title}: view role and apply`}>
+                    <span className={styles.roleMedia}>
+                      <Image
+                        src={role.image}
+                        alt=""
+                        fill
+                        unoptimized={skipImageOptimization(role.image)}
+                        sizes="(min-width: 1024px) 400px, (min-width: 640px) 50vw, 100vw"
+                        className={styles.roleImg}
+                      />
+                      {role.team && <span className={styles.roleTeam}>{role.team}</span>}
                     </span>
-                    <span className={styles.roleSummary}>{role.summary}</span>
-                    <span className={styles.roleMore}>
-                      View role & apply
-                      <span>
-                        <ArrowUpRight size={14} aria-hidden="true" />
-                      </span>
-                    </span>
-                  </span>
-                </a>
-              </Reveal>
-            ))}
-          </ul>
-        </Container>
-      </section>
-
-      {/* ---------- Role details ---------- */}
-      <section className={`${styles.section} ${styles.detailsSection}`} aria-label="Role details">
-        <Container>
-          <div className={styles.details}>
-            {roles.map((role, i) => {
-              const links = apply(role);
-              return (
-                <Reveal as="article" key={role.slug} id={role.slug} className={styles.detail} aria-labelledby={`${role.slug}-title`}>
-                  <div className={styles.detailMedia}>
-                    <Image src={role.image} alt="" fill sizes="(min-width: 1024px) 420px, 100vw" className={styles.detailImg} />
-                    <span className={styles.detailIndex}>{String(i + 1).padStart(2, "0")}</span>
-                  </div>
-                  <div className={styles.detailBody}>
-                    <p className={styles.detailTeam}>
-                      <BriefcaseBusiness size={14} aria-hidden="true" /> {role.team}
-                    </p>
-                    <h3 id={`${role.slug}-title`} className={styles.detailTitle}>
-                      {role.title}
-                    </h3>
-                    <p className={styles.meta}>
-                      <span>
-                        <Clock size={13} aria-hidden="true" /> {role.type}
-                      </span>
-                      <span>
-                        <MapPin size={13} aria-hidden="true" /> {role.location}
-                      </span>
-                      <span>
-                        <GraduationCap size={13} aria-hidden="true" /> {role.experience}
-                      </span>
-                    </p>
-                    <p className={styles.detailSummary}>{role.summary}</p>
-
-                    <div className={styles.lists}>
-                      <div>
-                        <h4>What you&apos;ll do</h4>
-                        <ul>
-                          {role.responsibilities.map((item) => (
-                            <li key={item}>
-                              <Check size={14} aria-hidden="true" />
-                              {item}
-                            </li>
-                          ))}
-                        </ul>
-                      </div>
-                      <div>
-                        <h4>What we&apos;re looking for</h4>
-                        <ul>
-                          {role.requirements.map((item) => (
-                            <li key={item}>
-                              <Check size={14} aria-hidden="true" />
-                              {item}
-                            </li>
-                          ))}
-                        </ul>
-                        {role.niceToHave && role.niceToHave.length > 0 && (
-                          <>
-                            <h4 className="mt-4">Nice to have</h4>
-                            <p className={styles.chips}>
-                              {role.niceToHave.map((item) => (
-                                <span key={item}>{item}</span>
-                              ))}
-                            </p>
-                          </>
+                    <span className={styles.roleBody}>
+                      <span className={styles.roleTitle}>{role.title}</span>
+                      <span className={styles.meta}>
+                        {role.type && (
+                          <span>
+                            <Clock size={13} aria-hidden="true" /> {role.type}
+                          </span>
                         )}
-                      </div>
-                    </div>
-
-                    <div className={styles.applyRow}>
-                      <a href={links.whatsapp} target="_blank" rel="noopener noreferrer" className={styles.applyPrimary}>
-                        <MessageCircle size={16} aria-hidden="true" /> Apply on WhatsApp
+                        {role.location && (
+                          <span>
+                            <MapPin size={13} aria-hidden="true" /> {role.location}
+                          </span>
+                        )}
+                        {role.experience && (
+                          <span>
+                            <GraduationCap size={13} aria-hidden="true" /> {role.experience}
+                          </span>
+                        )}
+                      </span>
+                      <span className={styles.roleSummary}>{role.summary}</span>
+                      <span className={styles.roleMore}>
+                        View role & apply
                         <span>
                           <ArrowUpRight size={14} aria-hidden="true" />
                         </span>
-                      </a>
-                      <a href={links.email} className={styles.applySecondary}>
-                        <Mail size={15} aria-hidden="true" /> Email your CV
-                      </a>
-                    </div>
-                  </div>
+                      </span>
+                    </span>
+                  </Link>
                 </Reveal>
-              );
-            })}
-          </div>
+              ))}
+            </ul>
+          ) : (
+            <Reveal className={styles.empty}>
+              <BriefcaseBusiness size={28} aria-hidden="true" className="mx-auto text-accent" />
+              <p className="mt-4 font-display text-xl font-semibold text-ink">No open roles right now</p>
+              <p className="mx-auto mt-2 max-w-md text-muted-ink">
+                We&apos;re not hiring for a specific role at the moment, but we&apos;re always happy to hear from good people. Send a general
+                application and we&apos;ll reach out when something fits.
+              </p>
+              <div className="mt-6 flex flex-wrap justify-center gap-3">
+                <a href="#apply" className={styles.applyPrimary}>
+                  Send a general application
+                  <span>
+                    <ArrowDown size={14} aria-hidden="true" />
+                  </span>
+                </a>
+              </div>
+            </Reveal>
+          )}
         </Container>
       </section>
 
       {/* ---------- Life here ---------- */}
-      <section className={styles.section} aria-labelledby="life-title">
+      <section className={`${styles.section} ${styles.detailsSection}`} aria-labelledby="life-title">
         <Container>
           <div className={styles.life}>
             <Reveal className={styles.lifeMedia}>
@@ -245,7 +212,7 @@ export default async function CareersPage() {
       </section>
 
       {/* ---------- Hiring process ---------- */}
-      <section className={`${styles.section} ${styles.stepsSection}`} aria-labelledby="steps-title">
+      <section className={styles.section} aria-labelledby="steps-title">
         <Container>
           <Reveal className={styles.head}>
             <div>
@@ -266,6 +233,48 @@ export default async function CareersPage() {
               </Reveal>
             ))}
           </ol>
+        </Container>
+      </section>
+
+      {/* ---------- General application ---------- */}
+      <section id="apply" className={`${styles.section} ${styles.stepsSection}`} aria-labelledby="apply-title">
+        <Container>
+          <div className={styles.generalGrid}>
+            <Reveal>
+              <p className={styles.tag}>
+                <i aria-hidden="true" /> 04 / {hiring ? "DON'T SEE YOUR ROLE?" : "APPLY"}
+              </p>
+              <h2 id="apply-title" className={styles.h2}>
+                Send a <span className="text-shimmer">general application.</span>
+              </h2>
+              <p className={styles.lead}>
+                Good at something we haven&apos;t listed? Tell us about yourself and attach your CV. We keep every application on file and
+                contact you when a role fits.
+              </p>
+              <ul className={styles.generalPoints}>
+                <li>
+                  <Check size={15} aria-hidden="true" /> Freshers and interns welcome
+                </li>
+                <li>
+                  <Check size={15} aria-hidden="true" /> We read every application
+                </li>
+                <li>
+                  <Check size={15} aria-hidden="true" /> You get an email confirmation straight away
+                </li>
+              </ul>
+              <a
+                href={whatsappLink(contact, "Hi Mecatronix, I have a question about working with you.")}
+                target="_blank"
+                rel="noopener noreferrer"
+                className={`${styles.applySecondary} mt-6`}
+              >
+                <MessageCircle size={15} aria-hidden="true" /> Questions? Ask us on WhatsApp
+              </a>
+            </Reveal>
+            <Reveal style={{ "--reveal-delay": "120ms" } as CSSProperties}>
+              <ApplyForm email={contact.email} whatsapp={contact.whatsapp} />
+            </Reveal>
+          </div>
         </Container>
       </section>
     </div>

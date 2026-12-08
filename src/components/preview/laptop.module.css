@@ -4,53 +4,183 @@
   --brand: #e10600;
   width: 264px;
   transform-origin: bottom left;
-  scale: 0.6;
+  scale: 0.5;
 }
 
 /* Smaller on phones */
 @media (max-width: 639px) {
   .notify {
-    scale: 0.52;
+    scale: 0.44;
   }
 }
 
 .scene {
-  perspective: 900px;
-  perspective-origin: 50% 0%;
+  perspective: 1000px;
+  perspective-origin: 50% 25%;
   display: block;
   padding-top: 6px;
 }
 
+/*
+ * The laptop is real 3D faces around a hinge point (.rig). World axes: x right, y down,
+ * z toward the viewer; the hinge line is y = 0, z = 0 and the deck lies flat in front of it.
+ * Sizes: 236px wide, deck 150px deep and 8px thick, lid 152px tall and 5px thick.
+ */
 .laptop {
   position: relative;
+  width: 264px;
+  height: 216px;
   transform-style: preserve-3d;
-  transition: transform 0.5s cubic-bezier(0.2, 0.9, 0.2, 1);
+  transition: transform 0.6s cubic-bezier(0.2, 0.9, 0.2, 1);
 }
 
+/* Seen from above, turned toward the page (the widget sits bottom-left) */
+.rig {
+  position: absolute;
+  left: 50%;
+  top: 128px;
+  width: 0;
+  height: 0;
+  transform-style: preserve-3d;
+  transform: rotateX(-20deg) rotateY(20deg);
+}
+
+/* On hover it turns to face you */
 .scene:hover .laptop,
 .scene:focus-visible .laptop {
-  transform: translateY(-3px) rotateX(4deg);
+  transform: translateY(-4px) rotateY(-14deg) rotateX(6deg);
 }
 
-/* Lid: hinge at the bottom edge */
+.rig > *,
+.lid > * {
+  position: absolute;
+}
+
+/* ---------- Base ---------- */
+
+.deckTop {
+  left: -118px;
+  top: 0;
+  width: 236px;
+  height: 150px;
+  border-radius: 3px 3px 12px 12px;
+  background: linear-gradient(180deg, #e8ebf0, #d3d8e0);
+  box-shadow: inset 0 0 0 1px rgb(11 13 18 / 0.08);
+  transform-origin: 50% 0;
+  transform: rotateX(90deg);
+}
+
+/* Keyboard well with individual keys */
+.keys {
+  position: absolute;
+  left: 9%;
+  right: 9%;
+  top: 9%;
+  display: flex;
+  flex-direction: column;
+  gap: 2.5px;
+  padding: 4px;
+  border-radius: 5px;
+  background: #c4cad3;
+  box-shadow: inset 0 1px 2px rgb(11 13 18 / 0.18);
+}
+
+.keyRow {
+  display: flex;
+  gap: 2.5px;
+}
+
+.keyRow i {
+  flex-basis: 0;
+  height: 9px;
+  border-radius: 2px;
+  background: linear-gradient(180deg, #353b48, #1d2129);
+  box-shadow: 0 1px 0 rgb(0 0 0 / 0.35);
+}
+
+.pad {
+  position: absolute;
+  left: 34%;
+  width: 32%;
+  bottom: 8%;
+  height: 26%;
+  border-radius: 6px;
+  background: linear-gradient(180deg, #dde1e7, #cbd0d8);
+  box-shadow:
+    inset 0 0 0 1px rgb(11 13 18 / 0.1),
+    inset 0 1px 2px rgb(11 13 18 / 0.08);
+}
+
+.deckFront {
+  left: -118px;
+  top: 0;
+  width: 236px;
+  height: 8px;
+  border-radius: 0 0 8px 8px;
+  background: linear-gradient(180deg, #c3c9d2, #98a1b0);
+  transform: translateZ(150px);
+}
+
+/* Thumb notch in the front lip */
+.deckFront::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 40px;
+  height: 3px;
+  margin-left: -20px;
+  border-radius: 0 0 4px 4px;
+  background: #8a93a3;
+}
+
+.deckSide {
+  top: 0;
+  width: 150px;
+  height: 8px;
+  border-radius: 0 0 6px 0;
+  background: linear-gradient(180deg, #b7bec9, #8d96a5);
+  transform-origin: 0 0;
+  transform: rotateY(-90deg);
+}
+.deckSideL { left: -118px; }
+.deckSideR { left: 118px; }
+
+/* Soft shadow on the ground under the deck */
+.shadow {
+  left: -140px;
+  top: 0;
+  width: 280px;
+  height: 180px;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgb(11 13 18 / 0.35), transparent);
+  filter: blur(6px);
+  transform-origin: 50% 0;
+  transform: translateY(9px) translateZ(-12px) rotateX(90deg);
+}
+
+/* ---------- Lid (hinged along its bottom edge, 1px above the deck so it closes cleanly) ---------- */
+
 .lid {
-  position: relative;
-  margin: 0 auto;
+  left: -118px;
+  top: -153px;
   width: 236px;
   height: 152px;
-  padding: 7px 7px 9px;
-  border-radius: 14px 14px 4px 4px;
-  background: linear-gradient(160deg, #2a2f3a, #0b0d12 55%);
-  box-shadow:
-    inset 0 0 0 1px rgb(255 255 255 / 0.08),
-    0 18px 40px -18px rgb(11 13 18 / 0.6);
+  transform-style: preserve-3d;
   transform-origin: 50% 100%;
-  transform: rotateX(-4deg);
-  backface-visibility: hidden;
+  transform: rotateX(12deg);
 }
 
-.lid::before {
-  /* Camera dot */
+.bezel {
+  inset: 0;
+  padding: 7px 7px 9px;
+  border-radius: 12px 12px 4px 4px;
+  background: linear-gradient(160deg, #2a2f3a, #0b0d12 55%);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.08);
+}
+
+/* Camera dot */
+.bezel::before {
   content: "";
   position: absolute;
   top: 2.5px;
@@ -61,6 +191,47 @@
   border-radius: 50%;
   background: #3a4150;
 }
+
+/* Brushed-aluminium back with the glowing brand mark (seen when the lid is shut or turned away) */
+.lidBack {
+  inset: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 12px 12px 4px 4px;
+  background:
+    radial-gradient(circle at 50% 45%, rgb(255 255 255 / 0.55), transparent 45%),
+    linear-gradient(160deg, #e3e7ed, #b9c0cb);
+  box-shadow: inset 0 0 0 1px rgb(11 13 18 / 0.1);
+  transform: translateZ(-5px) rotateY(180deg);
+}
+
+.lidLogo {
+  width: 22px;
+  height: auto;
+  filter: drop-shadow(0 0 4px color-mix(in oklab, var(--brand) 60%, transparent));
+}
+
+.lidEdge { background: linear-gradient(90deg, #a9b1bd, #c9ced6, #a9b1bd); }
+
+.lidEdgeT {
+  left: 10px;
+  top: 0;
+  width: calc(100% - 20px);
+  height: 5px;
+  transform-origin: 50% 0;
+  transform: rotateX(-90deg);
+}
+
+.lidEdgeL,
+.lidEdgeR {
+  top: 10px;
+  width: 5px;
+  height: calc(100% - 10px);
+  transform-origin: 0 50%;
+  transform: rotateY(90deg);
+}
+.lidEdgeL { left: 0; }
+.lidEdgeR { left: 100%; }
 
 .screen {
   position: relative;
@@ -78,50 +249,6 @@
   background: linear-gradient(115deg, transparent 35%, rgb(255 255 255 / 0.55) 48%, transparent 60%);
   transform: translateX(-120%);
   pointer-events: none;
-}
-
-/* Keyboard deck: tilted toward the viewer, so perspective draws it as a trapezoid */
-.deck {
-  position: relative;
-  margin: 0 auto;
-  width: 236px;
-  height: 118px;
-  margin-top: -1px;
-  border-radius: 3px 3px 10px 10px;
-  background:
-    radial-gradient(ellipse 22% 18% at 50% 78%, rgb(11 13 18 / 0.1), transparent 70%),
-    repeating-linear-gradient(90deg, transparent 0 9px, rgb(11 13 18 / 0.08) 9px 10px),
-    repeating-linear-gradient(0deg, transparent 0 9px, rgb(11 13 18 / 0.08) 9px 10px),
-    linear-gradient(180deg, #e9ecf1, #cfd4dc);
-  background-size: 100% 100%, 76% 42%, 76% 42%, 100% 100%;
-  background-position: center, 50% 14%, 50% 14%, center;
-  background-repeat: no-repeat;
-  box-shadow: inset 0 0 0 1px rgb(11 13 18 / 0.08);
-  transform-origin: 50% 0%;
-  transform: rotateX(72deg);
-}
-
-.lip {
-  position: relative;
-  margin: -84px auto 0;
-  width: 262px;
-  height: 7px;
-  border-radius: 0 0 12px 12px;
-  background: linear-gradient(180deg, #c3c9d2, #9aa3b2);
-  box-shadow: 0 14px 22px -10px rgb(11 13 18 / 0.45);
-}
-
-.lip::before {
-  /* Thumb notch */
-  content: "";
-  position: absolute;
-  top: 0;
-  left: 50%;
-  width: 40px;
-  height: 3px;
-  margin-left: -20px;
-  border-radius: 0 0 4px 4px;
-  background: #8a93a3;
 }
 
 .caret {
@@ -162,6 +289,11 @@
     animation: float 4.5s ease-in-out 1.6s infinite;
   }
 
+  /* Slowly turns a little, so the depth reads */
+  .rig {
+    animation: turn 7s ease-in-out 1.6s infinite;
+  }
+
   .brandFill {
     transition: background-color 0.6s ease, color 0.6s ease;
   }
@@ -180,10 +312,10 @@
 
 @keyframes open-lid {
   from {
-    transform: rotateX(-96deg);
+    transform: rotateX(-90deg);
   }
   to {
-    transform: rotateX(-4deg);
+    transform: rotateX(12deg);
   }
 }
 
@@ -234,6 +366,16 @@
   }
 }
 
+@keyframes turn {
+  0%,
+  100% {
+    transform: rotateX(-20deg) rotateY(20deg);
+  }
+  50% {
+    transform: rotateX(-17deg) rotateY(8deg);
+  }
+}
+
 /* ---------- Closing: lid shuts, header fades, then MECA picks it up ---------- */
 
 .header {
@@ -247,10 +389,11 @@
 }
 
 .closed .lid {
-  transform: rotateX(-96deg);
+  transform: rotateX(-90deg);
 }
 
-.closed .float {
+.closed .float,
+.closed .rig {
   animation: none;
 }
 
@@ -277,10 +420,10 @@
 
 @keyframes close-lid {
   from {
-    transform: rotateX(-4deg);
+    transform: rotateX(12deg);
   }
   to {
-    transform: rotateX(-96deg);
+    transform: rotateX(-90deg);
   }
 }
 

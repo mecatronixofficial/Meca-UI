@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { mergeProjectContent } from "../src/lib/project-content.ts";
+import { isWorksApi, mergeProjectContent, worksFromApi } from "../src/lib/project-content.ts";
 
 const screenshot = "https://media.example.com/work/screenshot.jpg";
 const work = (overrides = {}) => ({
@@ -112,5 +112,58 @@ describe('publication metadata and curated fallbacks', () => {
   });
   test('unrelated curated content survives a hidden slug', () => {
     expect(mergeProjectContent([curated], [], [], ['different-project'])).toEqual([curated]);
+  });
+});
+
+const item = (overrides = {}) => ({
+  id: "w1", slug: "client-website", project_name: "Client website", project_image: "", short_description: "A client website",
+  project_url: "", is_active: true, industry: "", industry_key: "", services: [], overview: "", challenge: "", solution: "",
+  results: [], scope: [], stack: [], sections: [], position: 1, images: [], videos: [], client: null,
+  ...overrides,
+});
+
+describe("Our works API (project/all with every detail)", () => {
+  test("recognises the Our works API, not the older one", () => {
+    expect(isWorksApi([item()])).toBe(true);
+    expect(isWorksApi([project()])).toBe(false);
+    expect(isWorksApi(null)).toBe(false);
+  });
+
+  test("maps every field and keeps the admin's order", () => {
+    const result = worksFromApi([
+      item({ id: "w2", slug: "second", project_name: "Second", position: 2 }),
+      item({
+        industry: "Home textile exports", industry_key: "textiles", services: ["web-development"], overview: "Overview",
+        challenge: "Phone orders", solution: "Order desk", results: ["More orders", " "], scope: ["Catalogue"], stack: ["Next.js"],
+        project_url: "example.com", images: [{ src: screenshot, alt: "" }], videos: [{ src: "https://media.example.com/v.mp4", title: "Demo" }],
+        sections: [{ heading: "Delivery", details: "Shipped", img: "" }],
+      }),
+    ]);
+    expect(result.map((w) => w.slug)).toEqual(["client-website", "second"]);
+    const [w] = result;
+    expect(w).toMatchObject({
+      client: "Client website", industry: "Home textile exports", industryKey: "textiles", services: ["web-development"],
+      summary: "A client website", overview: "Overview", challenge: "Phone orders", solution: "Order desk",
+      results: ["More orders"], scope: ["Catalogue"], stack: ["Next.js"], url: "https://example.com",
+    });
+    expect(w.images[0]).toEqual({ src: screenshot, alt: "Client website screenshot", width: 1600, height: 1000 });
+    expect(w.videos[0].title).toBe("Demo");
+    expect(w.sections).toEqual([{ heading: "Delivery", details: "Shipped" }]);
+  });
+
+  test("fills gaps: industry filter from the industry name, scope from sections, overview from the summary", () => {
+    const [w] = worksFromApi([item({ industry: "Garment exports", sections: [{ heading: "Storefront", details: "x", img: screenshot }] })]);
+    expect(w.industryKey).toBe("textiles");
+    expect(w.scope).toEqual(["Storefront"]);
+    expect(w.overview).toBe("A client website");
+    expect(w.images[0].src).toBe(screenshot);
+    expect(w.challenge).toBeUndefined();
+  });
+
+  test("hidden works stay off and hand-written works only lend their cover", () => {
+    const result = worksFromApi([item({ summary: "ignored" }), item({ id: "w3", slug: "hidden", is_active: false })], [curated]);
+    expect(result).toHaveLength(1);
+    expect(result[0].cover).toEqual(curated.cover);
+    expect(result[0].images).toEqual([]);
   });
 });

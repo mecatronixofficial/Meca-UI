@@ -9,13 +9,13 @@ import { useEffect, useRef, useState } from "react";
 import { cn } from "../../lib/cn";
 import { splitHighlight, type MecaBoard } from "../../lib/meca-board";
 import { LAPTOP_DISMISSED_KEY, LAPTOP_EVENTS, LAPTOP_SNOOZE_MS, LaptopVisual, laptopSceneClass } from "../preview/PreviewPrompt";
-import { MecaRobot, mecaRobotStyles as styles } from "./MecaRobot";
+import { mecaRobotStyles as styles } from "./MecaRobot";
 import type { RobotScene, RobotState } from "./robot3d";
 
 // The panel (and its logic) is only downloaded when someone opens it
 const MecaPanel = dynamic(() => import("./MecaPanel"), { ssr: false });
 
-// Handwriting for MECA's board (Caveat, OFL). Not preloaded: the board appears a few seconds in.
+// Handwriting for the highlighted word on MECA's board (Caveat, OFL). Not preloaded: the board appears a few seconds in.
 const handwriting = localFont({ src: "../../app/fonts/caveat-latin-wght-normal.woff2", weight: "400 700", display: "swap", preload: false });
 
 /** How long the board stays up: raise, then three shakes with still moments between. */
@@ -33,17 +33,40 @@ const LEFT = -Math.PI / 2;
 const RIGHT = Math.PI / 2;
 const FRONT = 0;
 
-type Fx = "zzz" | "notes" | "code" | "sparkle";
+type Fx = "zzz" | "notes" | "code" | "sparkle" | "idea" | "check" | "heart" | "sweat";
 const FX_GLYPHS: Record<Fx, [string, string, string]> = {
   zzz: ["z", "Z", "z"],
   notes: ["♪", "♫", "♪"],
   code: ["</>", "{ }", "01"],
   sparkle: ["✦", "✧", "✦"],
+  idea: ["?", "?", "!"],
+  check: ["✓", "✓", "✓"],
+  heart: ["♥", "♡", "♥"],
+  sweat: ["💦", "·", "💦"],
 };
+
+/** What MECA says in `tip()`, one per visit to that activity, in turn. */
+const TIPS = [
+  "We build websites that sell!",
+  "Need an ERP? I know a team.",
+  "Mobile apps? We do those too!",
+  "Let's automate the boring stuff.",
+  "Click me to talk about your project!",
+];
 
 class Cancelled extends Error {}
 const nextFrame = () => new Promise<number>((resolve) => requestAnimationFrame(resolve));
 const between = (min: number, max: number) => min + Math.random() * (max - min);
+
+/** A random order of `items`. */
+function shuffle<T>(items: T[]): T[] {
+  const out = [...items];
+  for (let i = out.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [out[i], out[j]] = [out[j], out[i]];
+  }
+  return out;
+}
 
 /**
  * MECA's handwritten board, held overhead (its bottom edge sits in MECA's raised hands).
@@ -62,14 +85,25 @@ function BoardSign({
 }) {
   const [before, marked, after] = splitHighlight(board.text, board.highlight);
   const external = /^https?:\/\//i.test(board.link);
-  const className = cn(styles.board, handwriting.className, "pointer-events-auto");
+  const className = cn(styles.board, "pointer-events-auto");
   // The shake is on an inner wrapper, so the board's pop-in plays only once
   const content = (
     <span className={cn(styles.boardSwing, shaking && styles.boardShake)}>
+      {/* A mini browser window: it advertises a website preview, so it looks like one */}
       <span className={styles.boardFace}>
-        {before}
-        {marked && <mark className={styles.boardMark}>{marked}</mark>}
-        {after}
+        <span aria-hidden className={styles.boardBar}>
+          <span className={styles.boardDots}>
+            <i />
+            <i />
+            <i />
+          </span>
+          <span className={styles.boardUrl}>yourbusiness.com</span>
+        </span>
+        <span className={styles.boardBody}>
+          {before}
+          {marked && <mark className={cn(styles.boardMark, handwriting.className)}>{marked}</mark>}
+          {after}
+        </span>
         <span aria-hidden className={styles.boardCta}>
           Try it <ArrowRight className="size-3" />
         </span>
@@ -95,10 +129,11 @@ const nearest = (from: number, target: number) => target + Math.round((from - ta
 /**
  * MECA: a 3D mini robot (three.js, loaded after the page is idle) that lives in the
  * bottom-right corner and opens the chat. Between rests it delivers project boxes,
- * codes, hunts bugs, patrols, dances and spins, naps, flies a jetpack and recharges:
+ * codes, runs tests, hunts bugs, patrols, dances and spins, moonwalks, works out, thinks up
+ * ideas, shares tips, naps, flies a jetpack and recharges:
  * turning its body, making U-turns and turning its head as it goes. Hovering stops
- * it to face you; its head follows the cursor. A flat SVG MECA shows until the 3D
- * one is ready (and stays if WebGL is unavailable).
+ * it to face you; its head follows the cursor. Nothing shows until the 3D robot is
+ * ready (no flat placeholder), and MECA stays hidden if WebGL is unavailable.
  *
  * MECA's board (`board`, from the admin panel): when the site opens, MECA raises a handwritten
  * board ("Preview your website for free") overhead and shakes it, then again every
@@ -120,6 +155,8 @@ export default function MecaAssistant({ board = null }: { board?: MecaBoard | nu
   /** Bumped when the visitor closes the preview laptop, to start the fetch. */
   const [fetchKey, setFetchKey] = useState(0);
   const [fx, setFx] = useState<Fx | null>(null);
+  /** Lying down for a nap: the zzz float from its head, down by the ground. */
+  const [sleeping, setSleeping] = useState(false);
   const [say, setSay] = useState<string | null>(null);
   /** Mirrors scene.state.holdingLaptop, for the "want a preview?" card. */
   const [holding, setHolding] = useState(false);
@@ -135,20 +172,14 @@ export default function MecaAssistant({ board = null }: { board?: MecaBoard | nu
   /** `lastSign`: when the board was last raised (0 = not yet, so it goes up when the site opens). */
   const ctl = useRef<{ gen: number; paused: boolean; laptopX: number | null; lastSign: number }>({ gen: 0, paused: false, laptopX: null, lastSign: 0 });
 
-  // Keep the flat mascot immediately available; the 3D robot (three.js, the largest script on the
-  // site) loads on the visitor's first interaction, so it never competes with the page loading.
-  // Phones wait for a tap or key press; desktops also count the first mouse move or scroll.
+  // The 3D robot (three.js, the largest script on the site) loads on page load: once the page has
+  // finished loading and the browser is idle, so it never competes with the page's own content.
   useEffect(() => {
     let cancelled = false;
-    let started = false;
-    const mobile = window.matchMedia("(max-width: 767px)").matches;
-    const interactions = mobile
-      ? (["pointerdown", "keydown"] as const)
-      : (["pointermove", "pointerdown", "keydown", "wheel", "scroll"] as const);
+    let idleId = 0;
+    let timeoutId = 0;
     const start = () => {
-      if (cancelled || started) return;
-      started = true;
-      interactions.forEach(event => window.removeEventListener(event, start));
+      if (cancelled) return;
       import("./robot3d")
         .then(({ createRobotScene }) => {
           if (cancelled || !canvasRef.current || !overlayRef.current) return;
@@ -173,12 +204,20 @@ export default function MecaAssistant({ board = null }: { board?: MecaBoard | nu
           }
           setReady(true);
         })
-        .catch((error) => console.warn("MECA 3D is unavailable, using the flat robot.", error));
+        .catch((error) => console.warn("MECA 3D is unavailable.", error));
     };
-    interactions.forEach((event) => window.addEventListener(event, start, { once: true, passive: true }));
+    const schedule = () => {
+      // Safari has no requestIdleCallback: a short delay does the same job there
+      if (typeof window.requestIdleCallback === "function") idleId = window.requestIdleCallback(start, { timeout: 2000 });
+      else timeoutId = window.setTimeout(start, 300);
+    };
+    if (document.readyState === "complete") schedule();
+    else window.addEventListener("load", schedule, { once: true });
     return () => {
       cancelled = true;
-      interactions.forEach((event) => window.removeEventListener(event, start));
+      window.removeEventListener("load", schedule);
+      if (idleId) window.cancelIdleCallback(idleId);
+      window.clearTimeout(timeoutId);
       sceneRef.current?.dispose();
       sceneRef.current = null;
     };
@@ -266,6 +305,7 @@ export default function MecaAssistant({ board = null }: { board?: MecaBoard | nu
       if (s.pose === "sign") s.pose = "idle";
       setFx(null);
       setSay(null);
+      setSleeping(false);
       setSign(false);
       setSignShake(false);
     };
@@ -425,18 +465,27 @@ export default function MecaAssistant({ board = null }: { board?: MecaBoard | nu
       s.mood = "normal";
     }
 
-    /** Dozes off, then wakes with a start. */
+    /** Yawns, lies down on its side for a nap, then gets up with a start. */
     async function nap() {
       await turn(FRONT, 300);
-      s.pose = "sleep";
       s.mood = "sleep";
+      setSay("*yawn* Nap time…");
+      await wait(1300);
+      setSay(null);
+      s.pose = "crouch";
+      await wait(500);
+      s.pose = "sleep";
+      setSleeping(true);
+      await wait(1200);
       setFx("zzz");
-      await wait(4800);
+      await wait(5000);
       setFx(null);
-      s.pose = "idle";
       s.mood = "wow";
       setSay("Huh? I'm awake!");
-      await wait(1600);
+      s.pose = "idle";
+      await wait(900);
+      setSleeping(false);
+      await wait(900);
       setSay(null);
       s.mood = "normal";
     }
@@ -484,6 +533,132 @@ export default function MecaAssistant({ board = null }: { board?: MecaBoard | nu
       s.mood = "happy";
       setSay("Need software? Ask me!");
       await wait(2400);
+      setSay(null);
+      s.mood = "normal";
+    }
+
+    /** Says hello for the time of day (the first thing MECA does). */
+    async function greet() {
+      const hour = new Date().getHours();
+      await turn(FRONT, 300);
+      s.pose = "wave";
+      s.mood = "happy";
+      setSay(hour < 12 ? "Good morning!" : hour < 17 ? "Good afternoon!" : "Good evening!");
+      await wait(2000);
+      setSay(null);
+      s.mood = "normal";
+    }
+
+    /** Ponders, looking one way then the other, until an idea strikes. */
+    async function think() {
+      await turn(FRONT, 300);
+      s.pose = "idle";
+      s.mood = "focus";
+      setFx("idea");
+      setSay("Hmm, let me think…");
+      s.headYaw = -0.6;
+      await wait(1200);
+      s.headYaw = 0.6;
+      await wait(1200);
+      s.headYaw = null;
+      setFx("sparkle");
+      s.mood = "wow";
+      s.pose = "jump";
+      setSay("Got an idea!");
+      await wait(1000);
+      s.pose = "idle";
+      s.mood = "happy";
+      await wait(800);
+      setFx(null);
+      setSay(null);
+      s.mood = "normal";
+    }
+
+    /** Runs the test suite on its laptop: a tense wait, then all green. */
+    async function runTests() {
+      await turn(FRONT, 300);
+      s.pose = "type";
+      s.mood = "focus";
+      setFx("code");
+      setSay("Running tests…");
+      await wait(2600);
+      setFx("check");
+      s.pose = "idle";
+      s.mood = "happy";
+      setSay("All tests passed!");
+      await wait(1800);
+      setFx(null);
+      setSay(null);
+      s.mood = "normal";
+    }
+
+    /** Jumping jacks, counted out loud, then a breather. */
+    async function workout() {
+      await turn(FRONT, 300);
+      s.mood = "focus";
+      setSay("Workout time!");
+      await wait(900);
+      s.pose = "jump";
+      for (const count of ["1!", "2!", "3!", "4!"]) {
+        setSay(count);
+        await wait(500);
+      }
+      s.pose = "crouch";
+      s.mood = "happy";
+      setFx("sweat");
+      setSay("Phew! Strong code, strong bot.");
+      await wait(1600);
+      s.pose = "idle";
+      await wait(500);
+      setFx(null);
+      setSay(null);
+      s.mood = "normal";
+    }
+
+    /** Slides out backwards (facing home while gliding away), takes a bow and walks back. */
+    async function moonwalk() {
+      await turn(RIGHT, 400);
+      s.pose = "walk";
+      s.mood = "happy";
+      setFx("notes");
+      await walkTo(Math.round(reach() * 0.5), 55);
+      s.pose = "idle";
+      await turn(FRONT);
+      s.pose = "dance";
+      setSay("Smooth, right?");
+      await wait(1400);
+      setFx(null);
+      setSay(null);
+      s.mood = "normal";
+      await walkHome();
+    }
+
+    /** Waves and shares one of the services, a different one each time. */
+    let tipIndex = Math.floor(Math.random() * TIPS.length);
+    async function tip() {
+      await turn(FRONT, 300);
+      s.pose = "wave";
+      s.mood = "happy";
+      setSay(TIPS[tipIndex++ % TIPS.length]);
+      await wait(2600);
+      s.pose = "idle";
+      setSay(null);
+      s.mood = "normal";
+    }
+
+    /** Thanks the visitor, with floating hearts. */
+    async function love() {
+      await turn(FRONT, 300);
+      s.pose = "idle";
+      s.mood = "happy";
+      setFx("heart");
+      setSay("Thanks for visiting!");
+      await wait(1800);
+      s.pose = "jump";
+      await wait(500);
+      s.pose = "idle";
+      await wait(700);
+      setFx(null);
       setSay(null);
       s.mood = "normal";
     }
@@ -563,15 +738,31 @@ export default function MecaAssistant({ board = null }: { board?: MecaBoard | nu
         await goHome();
       }
       await wait(2500);
-      const acts = [deliver, code, bugHunt, dance, patrol, hello, jetpack, nap, deliver, recharge, bugHunt];
-      for (let i = 0; ; i++) {
+      // The board first when the site opens, then a hello for the time of day
+      if (boardDue()) {
+        await signBoard();
+        s.pose = "idle";
+        await wait(between(2500, 4000));
+      }
+      await greet();
+      await wait(between(2500, 4000));
+      // Every activity once per round, in a new order each round (and never the same one twice in a row)
+      const acts = [deliver, code, bugHunt, dance, patrol, hello, jetpack, nap, recharge, think, runTests, workout, moonwalk, tip, love];
+      let round: typeof acts = [];
+      let last: (typeof acts)[number] | null = null;
+      for (;;) {
+        if (round.length === 0) {
+          round = shuffle(acts);
+          if (round[0] === last) round.push(round.shift()!);
+        }
         // The board comes first when the site opens, then whenever its interval has passed
         if (boardDue()) {
           await signBoard();
           s.pose = "idle";
           await wait(between(3000, 5000));
         }
-        await acts[i % acts.length]();
+        last = round.shift()!;
+        await last();
         s.pose = "idle";
         await wait(between(4000, 7000));
       }
@@ -622,7 +813,10 @@ export default function MecaAssistant({ board = null }: { board?: MecaBoard | nu
       <div className="pointer-events-none fixed bottom-3 right-3 z-40 sm:bottom-5 sm:right-5">
         <div ref={overlayRef} className="relative will-change-transform">
           {shownFx && (
-            <span aria-hidden className={cn(styles.fx, "absolute bottom-[96px] right-3 h-0 w-16 font-mono text-[15px] text-accent-ink")}>
+            <span
+              aria-hidden
+              className={cn(styles.fx, "absolute h-0 w-16 font-mono text-[15px] text-accent-ink", sleeping ? "bottom-[46px] right-[96px]" : "bottom-[96px] right-3")}
+            >
               {FX_GLYPHS[shownFx].map((glyph, i) => (
                 <span key={i}>{glyph}</span>
               ))}
@@ -687,11 +881,12 @@ export default function MecaAssistant({ board = null }: { board?: MecaBoard | nu
             aria-expanded={open}
             aria-controls="meca-panel"
             aria-label={open ? "Close MECA chat" : "Ask MECA, the Mecatronix assistant"}
-            className="pointer-events-auto flex h-[112px] w-[84px] cursor-pointer items-end justify-center rounded-2xl focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent"
-          >
-            {/* Flat MECA until the 3D one is ready */}
-            {!ready && <MecaRobot className="h-[98px] w-[78px]" />}
-          </button>
+            // Hidden (not clickable or focusable) until the 3D robot is drawn over it
+            className={cn(
+              "pointer-events-auto flex h-[112px] w-[84px] cursor-pointer items-end justify-center rounded-2xl focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent",
+              !ready && "invisible",
+            )}
+          />
         </div>
       </div>
     </>

@@ -1,4 +1,33 @@
-import type { IndustryKey, Project, ProjectCoverStyle } from "../data/projects";
+import type { IndustryKey, Project, ProjectCoverStyle, ProjectVideo } from "../data/projects";
+
+/** A work from mec-api's Our works page (GET project/all): everything the website shows. */
+export interface ApiWorkItem {
+  id: string;
+  slug: string;
+  project_name: string;
+  project_image: string;
+  short_description: string;
+  project_url: string;
+  is_active: boolean;
+  industry?: string;
+  industry_key?: string;
+  services?: string[];
+  overview?: string;
+  challenge?: string;
+  solution?: string;
+  results?: string[];
+  scope?: string[];
+  stack?: string[];
+  sections?: { heading: string; details: string; img?: string }[];
+  position?: number;
+  images?: { src: string; alt: string }[];
+  videos?: ProjectVideo[];
+  client?: { id: string; client_name: string; companies?: { name: string; industry: string }[] } | null;
+}
+
+/** True when project/all comes from an API with Our works (every item has its own web address). */
+export const isWorksApi = (items: unknown): items is ApiWorkItem[] =>
+  Array.isArray(items) && items.every((item) => typeof (item as ApiWorkItem)?.slug === "string" && (item as ApiWorkItem).slug.length > 0);
 
 export interface ApiProject {
   id: string;
@@ -43,6 +72,8 @@ const COVERS: ProjectCoverStyle[] = [
   { kind: "site", from: "#e8e6f4", to: "#c5c0e6", ink: "#262046" },
   { kind: "school", from: "#fbe9de", to: "#f3c9b0", ink: "#4a2617" },
 ];
+const INDUSTRY_KEYS = new Set<string>(["textiles", "manufacturing", "retail", "ecommerce", "education", "logistics", "professional-services", "startups", "other"]);
+const industryKeyFor = (industry: string): IndustryKey => INDUSTRY_RULES.find(([pattern]) => pattern.test(industry))?.[1] ?? "other";
 const coverFor = (slug: string) => COVERS[[...slug].reduce((sum, c) => sum + c.charCodeAt(0), 0) % COVERS.length];
 const image = (src: string, alt: string) => ({ src, alt, width: 1600, height: 1000 });
 const sectionsFor = (works: ApiWork[]) => works.filter((work) => work.is_active)
@@ -61,7 +92,7 @@ function toProject(project: ApiProject, works: ApiWork[]): Project {
     slug,
     client: project.project_name.trim(),
     industry: industry ? industry.replace(/\b\w/g, (character) => character.toUpperCase()) : "Client project",
-    industryKey: industry ? INDUSTRY_RULES.find(([pattern]) => pattern.test(industry))?.[1] ?? "other" : "other",
+    industryKey: industry ? industryKeyFor(industry) : "other",
     services: [],
     summary: project.short_description.trim(),
     overview: sections.map((section) => section.details?.trim()).filter(Boolean).join("\n\n") || project.short_description.trim(),
@@ -73,7 +104,62 @@ function toProject(project: ApiProject, works: ApiWork[]): Project {
   };
 }
 
-/** Supports Projects -> work_id, Works -> project_id, and standalone published Works. */
+const clean = (list?: string[]) => (list ?? []).map((item) => item?.trim()).filter((item): item is string => !!item);
+const external = (url?: string) => (url?.trim() ? (/^https?:\/\//i.test(url.trim()) ? url.trim() : `https://${url.trim()}`) : undefined);
+
+/**
+ * Our works from mec-api, in the admin's order. The admin is the only source:
+ * the hand-written works only lend their designed covers (matched by web address).
+ */
+export function worksFromApi(items: ApiWorkItem[], curated: Project[] = []): Project[] {
+  const covers = new Map(curated.map((project) => [project.slug, project.cover]));
+  return items
+    .filter((item) => item.is_active !== false && item.project_name?.trim())
+    .sort((a, b) => (a.position ?? 0) - (b.position ?? 0))
+    .map((item) => {
+      const name = item.project_name.trim();
+      const companyIndustry = item.client?.companies?.find((company) => company.industry?.trim())?.industry.trim();
+      const industry = item.industry?.trim() || (companyIndustry ? companyIndustry.replace(/\b\w/g, (c) => c.toUpperCase()) : "");
+      const sections = (item.sections ?? [])
+        .map((section) => ({ heading: section.heading?.trim() ?? "", details: section.details?.trim() ?? "", ...(section.img?.trim() ? { img: section.img.trim() } : {}) }))
+        .filter((section) => section.heading || section.details || section.img);
+      const screenshots = (item.images ?? []).filter((shot) => shot?.src?.trim());
+      const images = screenshots.length
+        ? screenshots.map((shot) => image(shot.src, shot.alt?.trim() || `${name} screenshot`))
+        : [
+            ...(item.project_image?.trim() ? [image(item.project_image.trim(), `${name} screenshot`)] : []),
+            ...sections.filter((section) => section.img).map((section) => image(section.img!, section.heading || name)),
+          ];
+      const scope = clean(item.scope);
+      const results = clean(item.results);
+      const stack = clean(item.stack);
+      const summary = item.short_description?.trim() || name;
+      return {
+        slug: item.slug,
+        client: name,
+        industry: industry || "Client project",
+        industryKey: item.industry_key && INDUSTRY_KEYS.has(item.industry_key) ? (item.industry_key as IndustryKey) : industry ? industryKeyFor(industry) : "other",
+        services: clean(item.services),
+        summary,
+        overview: item.overview?.trim() || summary,
+        scope: scope.length ? scope : sections.map((section) => section.heading).filter(Boolean),
+        ...(item.challenge?.trim() ? { challenge: item.challenge.trim() } : {}),
+        ...(item.solution?.trim() ? { solution: item.solution.trim() } : {}),
+        ...(results.length ? { results } : {}),
+        ...(stack.length ? { stack } : {}),
+        url: external(item.project_url),
+        images: images.filter((entry, index) => images.findIndex((candidate) => candidate.src === entry.src) === index),
+        videos: (item.videos ?? []).filter((video) => video?.src?.trim()),
+        sections,
+        cover: covers.get(item.slug) ?? coverFor(item.slug),
+      };
+    });
+}
+
+/**
+ * Before Our works (older API): merges Projects, Works and publication status into the hand-written works.
+ * Supports Projects -> work_id, Works -> project_id, and standalone published Works.
+ */
 export function mergeProjectContent(curated: Project[], projects: ApiProject[] | null, works: ApiWork[] | null, hiddenSlugs: string[] = []): Project[] {
   const claimed = new Set<string>();
   const hidden = new Set<string>(hiddenSlugs);

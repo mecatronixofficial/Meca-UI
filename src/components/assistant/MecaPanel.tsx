@@ -4,7 +4,6 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { ArrowUp, X } from "lucide-react";
 import { cn } from "../../lib/cn";
-import { MecaRobot } from "./MecaRobot";
 
 interface ChatMessage {
   role: "user" | "assistant";
@@ -93,14 +92,16 @@ export default function MecaPanel({ open, onClose }: { open: boolean; onClose: (
       className="fixed inset-x-3 bottom-[128px] z-40 flex max-h-[min(560px,calc(100dvh-10rem))] flex-col overflow-hidden rounded-[1.25rem] border border-line bg-white text-ink shadow-window sm:inset-x-auto sm:bottom-[136px] sm:right-5 sm:w-[380px]"
     >
       <div className="flex items-center justify-between border-b border-line px-5 py-4">
-        <div className="flex items-center gap-3">
-          <span className="flex size-10 items-center justify-center rounded-full bg-accent-soft">
-            <MecaRobot className="h-9 w-8" />
-          </span>
-          <div>
-            <p className="font-display text-[15px] font-semibold">MECA</p>
-            <p className="text-xs text-muted">AI assistant · replies may be imperfect</p>
-          </div>
+        {/* No avatar here: the 3D MECA stays on screen below the panel */}
+        <div>
+          <p className="flex items-center gap-2 font-display text-[15px] font-semibold">
+            MECA
+            <span className="flex items-center gap-1.5 rounded-full bg-accent-soft px-2 py-0.5 font-sans text-[11px] font-medium text-accent-ink">
+              <span aria-hidden className="size-1.5 rounded-full bg-[#22c55e]" />
+              Online
+            </span>
+          </p>
+          <p className="text-xs text-muted">AI assistant · replies may be imperfect</p>
         </div>
         <button type="button" onClick={onClose} aria-label="Close chat" className="flex size-9 items-center justify-center rounded-full text-muted hover:bg-paper hover:text-ink">
           <X aria-hidden className="size-4" />

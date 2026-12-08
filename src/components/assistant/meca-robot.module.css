@@ -395,7 +395,7 @@
   right: -6px;
   bottom: 96px;
   display: block;
-  width: 152px;
+  width: 164px;
   /* Rises out of MECA's hands */
   transform-origin: calc(100% - 48px) 100%;
   border-radius: 12px;
@@ -404,27 +404,19 @@
 
 .board:focus-visible { outline: 2px solid var(--color-accent); }
 
-/* Neon brand sign: dark glass in Mecatronix black, a red glowing tube for a border */
+/* A mini browser window in the site's own style: white card, brand red accents */
 .boardFace {
   display: block;
-  padding: 9px 12px 8px;
-  border: 1.5px solid #ff5a4f;
-  border-radius: 14px;
-  background:
-    radial-gradient(120% 90% at 50% 0%, rgb(225 6 0 / 0.22), transparent 60%),
-    linear-gradient(160deg, #1d2029, #0f1116 70%);
+  overflow: hidden;
+  border: 1px solid var(--color-line-strong);
+  border-radius: 12px;
+  background: #fff;
   box-shadow:
-    0 0 0 1px rgb(225 6 0 / 0.35),
-    0 0 10px rgb(255 59 48 / 0.55),
-    0 0 26px rgb(225 6 0 / 0.35),
-    inset 0 0 14px rgb(225 6 0 / 0.25),
-    0 16px 30px -14px rgb(15 17 22 / 0.7);
-  font-size: 21px;
-  font-weight: 600;
-  line-height: 1;
+    0 1px 0 rgb(255 255 255 / 0.8) inset,
+    0 2px 4px rgb(11 13 18 / 0.06),
+    0 18px 34px -14px rgb(11 13 18 / 0.35);
   text-align: center;
-  color: #f4f5f7;
-  text-shadow: 0 0 6px rgb(255 255 255 / 0.25);
+  color: var(--color-ink);
   transform: rotate(-2deg);
   transition: transform 0.3s cubic-bezier(0.2, 1.4, 0.4, 1), box-shadow 0.3s;
 }
@@ -432,50 +424,94 @@
 .board:hover .boardFace {
   transform: rotate(0deg) scale(1.04);
   box-shadow:
-    0 0 0 1px rgb(225 6 0 / 0.5),
-    0 0 14px rgb(255 59 48 / 0.75),
-    0 0 36px rgb(225 6 0 / 0.5),
-    inset 0 0 16px rgb(225 6 0 / 0.3),
-    0 16px 30px -14px rgb(15 17 22 / 0.7);
+    0 2px 4px rgb(11 13 18 / 0.06),
+    0 22px 40px -14px rgb(225 6 0 / 0.35);
 }
 
-/* The highlighted word, lit like a red neon tube */
+/* Browser chrome: three dots and an address pill */
+.boardBar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 7px;
+  border-bottom: 1px solid var(--color-line);
+  background: var(--color-paper);
+}
+
+.boardDots { display: flex; gap: 3px; }
+.boardDots i {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--color-line-strong);
+}
+.boardDots i:first-child { background: var(--color-accent); }
+
+.boardUrl {
+  flex: 1;
+  overflow: hidden;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: #fff;
+  font-family: var(--font-mono);
+  font-size: 7.5px;
+  line-height: 1.5;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--color-muted);
+}
+
+.boardBody {
+  display: block;
+  padding: 9px 10px 2px;
+  font-family: var(--font-display);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+}
+
+/* The highlighted word: handwritten in brand red, with a marker stroke under it */
 .boardMark {
+  position: relative;
   display: inline-block;
-  margin-top: 2px;
   padding: 0 2px;
   background: none;
-  font-size: 1.5em;
+  font-size: 1.75em;
   font-weight: 700;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  color: #fff1f0;
-  text-shadow:
-    0 0 2px #fff,
-    0 0 6px #ff3b30,
-    0 0 12px #ff3b30,
-    0 0 22px #e10600,
-    0 0 34px #e10600;
+  line-height: 0.9;
+  color: var(--color-accent);
+}
+.boardMark::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  left: 0;
+  right: 0;
+  bottom: 2px;
+  height: 0.28em;
+  border-radius: 4px;
+  background: var(--color-accent-soft);
+  transform: rotate(-2deg);
 }
 
-/* Small "Try it →" line under the text */
+/* Red "Try it →" button */
 .boardCta {
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 4px;
-  margin-top: 5px;
-  font-family: var(--font-mono);
-  font-size: 9.5px;
+  margin: 7px 10px 9px;
+  padding: 5px 0;
+  border-radius: 8px;
+  background: var(--color-accent-strong);
+  font-size: 11px;
   font-weight: 600;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  text-shadow: none;
-  color: #ff8a82;
-  transition: color 0.3s, gap 0.3s;
+  color: #fff;
+  transition: background 0.3s, gap 0.3s;
 }
 
-.board:hover .boardCta { gap: 7px; color: #fff; }
+.board:hover .boardCta { gap: 7px; background: var(--color-accent-ink); }
 
 /* Swings from MECA's hands when shaking (the robot's centre is 48px in from the board's right edge) */
 .boardSwing {
@@ -500,13 +536,13 @@
 @media (prefers-reduced-motion: no-preference) {
   .board { animation: board-up 0.45s cubic-bezier(0.2, 1.4, 0.4, 1) both; }
   .boardShake { animation: board-shake 0.2s ease-in-out infinite alternate; }
-  .boardMark { animation: neon-flicker 4s linear infinite; }
+  .boardCta { animation: cta-pulse 2.4s ease-in-out infinite; }
 }
 
-/* Mostly steady, with the odd neon stutter */
-@keyframes neon-flicker {
-  0%, 18%, 22%, 24%, 62%, 64%, 100% { opacity: 1; }
-  20%, 23%, 63% { opacity: 0.55; }
+/* A soft red ring that draws the eye to the button */
+@keyframes cta-pulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgb(225 6 0 / 0.35); }
+  60% { box-shadow: 0 0 0 5px rgb(225 6 0 / 0); }
 }
 
 @keyframes board-up {

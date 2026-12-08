@@ -38,7 +38,7 @@ const servicePhotos: Record<string, string> = {
 };
 
 export const metadata: Metadata = pageMetadata({
-  title: "Our Work — Websites, E-commerce & Business Systems",
+  title: "Our Work — Website & Software Projects",
   description:
     "Selected projects by Mecatronix: websites, e-commerce storefronts and management systems for textile, manufacturing and education businesses in Tamil Nadu.",
   path: "/work",
@@ -73,8 +73,9 @@ export default async function WorkPage() {
                 <span>make an impact.</span>
               </h1>
               <p className={styles.heroIntro}>
-                Explore websites, digital experiences and custom business
-                systems engineered by Mecatronix for real-world businesses.
+                Websites, online stores and business software we&apos;ve built for
+                textile, manufacturing, education and service businesses in
+                Coimbatore and across Tamil Nadu.
               </p>
               <div className={styles.heroActions}>
                 <Button href="#selected-projects" size="lg" arrow>

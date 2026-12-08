@@ -725,15 +725,21 @@ export function createRobotScene(
         break;
       }
       case "sleep":
-        T.bodyY = -0.06 + Math.sin(t * 1.4) * 0.015;
-        T.headPitch = 0.42;
-        T.headRoll = 0.26;
-        T.armLz = -0.05;
-        T.armRz = 0.05;
-        T.elbowL = T.elbowR = -0.08;
-        T.legL = T.legR = -0.12;
-        T.kneeL = T.kneeR = 0.25;
-        T.lean = 0.06;
+        // Lies down on its left side (head toward the page), left arm under its head as a pillow,
+        // right arm draped over its body, knees curled; slow breathing
+        T.sway = 1.5;
+        T.bodyY = 0.56 + Math.sin(t * 1.4) * 0.012;
+        T.armLz = -2.75;
+        T.elbowL = -1.7;
+        T.armRx = -0.5;
+        T.armRz = 0.35 + Math.sin(t * 1.4) * 0.03;
+        T.elbowR = -1.1;
+        T.legL = -0.55;
+        T.legR = -0.7;
+        T.kneeL = 0.95;
+        T.kneeR = 1.05;
+        T.headRoll = 0.12;
+        T.headPitch = 0.12;
         break;
       case "fly":
         T.bodyY = state.altitude + (state.altitude > 0.2 ? Math.sin(t * 3) * 0.08 : 0);
@@ -774,8 +780,10 @@ export function createRobotScene(
       T.headPitch = clamp(dy / 320, -0.35, 0.3);
     }
 
-    const rate = motion ? 14 : 1000;
-    for (const k of Object.keys(J) as (keyof Joints)[]) J[k] = damp(J[k], T[k], k === "bodyY" ? 20 : rate, motion ? dt : 1);
+    // Lying down and getting back up are slow and heavy; everything else snaps to the pose
+    const settling = pose === "sleep" || Math.abs(J.sway) > 0.4;
+    const rate = motion ? (settling ? 3.2 : 14) : 1000;
+    for (const k of Object.keys(J) as (keyof Joints)[]) J[k] = damp(J[k], T[k], k === "bodyY" && !settling ? 20 : rate, motion ? dt : 1);
 
     // Apply
     root.position.x = layout.homeX - state.x;
@@ -818,7 +826,8 @@ export function createRobotScene(
 
     // Shadow shrinks as MECA leaves the ground
     const lift = Math.max(0, J.bodyY);
-    shadow.position.x = root.position.x;
+    // Lying down, the body stretches out toward the page: keep the shadow under its middle
+    shadow.position.x = root.position.x - Math.max(0, Math.sin(J.sway)) * Math.cos(yaw) * 0.95 * S;
     shadow.scale.setScalar(Math.max(14, 40 - lift * 16));
     shadowMat.opacity = Math.max(0.25, 1 - lift * 0.5);
 

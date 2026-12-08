@@ -373,7 +373,7 @@ const details: Omit<Service, Exclude<keyof ServiceBasics, "slug">>[] = [
     slug: "ai-automation",
     visual: "automation",
     seo: {
-      title: "AI Integration & Business Automation in Coimbatore",
+      title: "AI & Business Automation in Coimbatore",
       description:
         "Practical business automation and AI integration from Mecatronix in Coimbatore — document processing, smart assistants, workflow automation and reporting.",
       keywords: [

@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { pageMetadata, faqJsonLd, serviceJsonLd } from "../../lib/seo";
-import { localFaqs, localServices, regionalPath } from "../../data/local-seo";
+import { localServices, regionalFaqs, regionalPath } from "../../data/local-seo";
 import { serviceList } from "../../data/service-list";
 import { getSiteContact } from "../../lib/site-contact.server";
 import { whatsappLink } from "../../lib/site-contact";
@@ -23,7 +23,7 @@ export default async function TamilNaduPage() {
   return (
     <>
       <JsonLd data={serviceJsonLd({ name: "Software development for Tamil Nadu businesses", description, path: regionalPath })} />
-      <JsonLd data={faqJsonLd(localFaqs)} />
+      <JsonLd data={faqJsonLd(regionalFaqs)} />
       <PageHero crumbs={[{ path: regionalPath, label: "Tamil Nadu" }]} eyebrow="Coimbatore studio · Tamil Nadu businesses"
         title="Software development company in Tamil Nadu"
         intro="Mecatronix builds business websites, applications and connected operational software from Coimbatore. We work with businesses across Tamil Nadu on the systems they need to attract customers, manage work and grow.">
@@ -98,7 +98,7 @@ export default async function TamilNaduPage() {
           </div>
         </Container>
       </Section>
-      <Faq faqs={localFaqs} title="Planning a project in Tamil Nadu" />
+      <Faq faqs={regionalFaqs} title="Planning a project in Tamil Nadu" />
     </>
   );
 }

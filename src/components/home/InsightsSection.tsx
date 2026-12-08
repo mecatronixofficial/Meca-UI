@@ -1,4 +1,5 @@
 import { getArticles } from "../../lib/content";
+import { summarize } from "../../data/insights";
 import { Container, Section } from "../ui/Container";
 import { SectionHeading } from "../ui/Heading";
 import { ArrowLink } from "../ui/Button";
@@ -6,7 +7,9 @@ import { ArticleCard } from "../insights/ArticleCard";
 import { Reveal } from "../animations/Reveal";
 
 export async function InsightsSection() {
-  const [first, ...rest] = (await getArticles()).slice(0, 3);
+  const articles = (await getArticles()).map(summarize);
+  const first = articles.find((a) => a.featured) ?? articles[0];
+  const rest = articles.filter((a) => a !== first).slice(0, 3);
   if (!first) return null;
   return (
     <Section compact labelledBy="insights-title">
@@ -19,16 +22,14 @@ export async function InsightsSection() {
         </div>
 
         <div className="mt-10 grid gap-5 lg:mt-12 lg:grid-cols-12">
-          <Reveal className="lg:col-span-7">
-            <ArticleCard article={first} large />
+          <Reveal className="lg:col-span-12">
+            <ArticleCard article={first} variant="featured" />
           </Reveal>
-          <div className="grid gap-5 lg:col-span-5">
-            {rest.map((a, i) => (
-              <Reveal key={a.slug} style={{ "--reveal-delay": `${(i + 1) * 80}ms` } as React.CSSProperties}>
-                <ArticleCard article={a} />
-              </Reveal>
-            ))}
-          </div>
+          {rest.map((a, i) => (
+            <Reveal key={a.slug} className="lg:col-span-4" style={{ "--reveal-delay": `${(i + 1) * 80}ms` } as React.CSSProperties}>
+              <ArticleCard article={a} variant="row" />
+            </Reveal>
+          ))}
         </div>
       </Container>
     </Section>

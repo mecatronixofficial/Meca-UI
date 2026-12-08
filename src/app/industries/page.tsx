@@ -34,7 +34,7 @@ import styles from "./industries.module.css";
 import { Reveal } from "../../components/animations/Reveal";
 
 export const metadata: Metadata = pageMetadata({
-  title: "Software for Manufacturing, Textiles, Retail & Education",
+  title: "Industry Software Solutions in Coimbatore",
   description:
     "Industry software from Mecatronix in Coimbatore: textile and manufacturing ERP, retail and e-commerce platforms, school management systems and logistics apps.",
   path: "/industries",

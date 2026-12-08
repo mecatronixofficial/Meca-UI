@@ -212,19 +212,22 @@ export default function Header() {
               aria-label="Show navigation"
               onClick={openFromIsland}
               onMouseEnter={() => canHover.current && setExpanded(true)}
-              initial={{ scale: 0.5, y: -72 }}
-              animate={{ scale: 1, y: 0 }}
-              exit={{ scale: 0.6, y: -72, transition: { duration: 0.2 } }}
+              initial={{ y: -80 }}
+              animate={{ y: 0 }}
+              exit={{ opacity: 0, transition: { duration: 0.15 } }}
               transition={spring}
-              className="pointer-events-auto absolute left-1/2 top-2.5 flex h-[52px] -translate-x-1/2 items-center rounded-full bg-white/90 pl-2 pr-5 shadow-[0_14px_34px_-12px_rgb(225_6_0/0.45),0_2px_6px_-2px_rgb(110_10_15/0.12)] ring-1 ring-accent/15 backdrop-blur-xl backdrop-saturate-150"
+              className="pointer-events-auto absolute left-1/2 top-0 isolate flex h-[68px] -translate-x-1/2 items-center justify-center px-12 pb-1.5 sm:min-w-[340px] sm:px-16"
             >
+              <m.span layoutId="brand-notch" transition={spring} aria-hidden className="absolute inset-0 -z-10">
+                <BrandNotch />
+              </m.span>
               <m.span layoutId="brand" transition={spring} className="flex items-center gap-2.5">
-                <span className="flex size-9 items-center justify-center rounded-full bg-accent-soft ring-1 ring-accent/15">
-                  <Image src={site.logo} alt="" width={site.logoWidth} height={site.logoHeight} className="h-5 w-auto" />
+                <span className="flex size-11 items-center justify-center rounded-xl bg-white shadow-[0_6px_18px_-6px_rgb(110_10_15/0.6)] ring-1 ring-white/60">
+                  <Image src={site.logo} alt="" width={site.logoWidth} height={site.logoHeight} className="h-7 w-auto" />
                 </span>
                 <span className="flex flex-col items-start whitespace-nowrap leading-none">
-                  <span className="font-display text-[15px] font-semibold tracking-[0.08em] text-accent-strong">MECATRONIX</span>
-                  <span className="mt-1 font-mono text-[7.5px] tracking-[0.28em] text-accent/75">SOFTWARE DEVELOPMENT</span>
+                  <span className="font-display text-[17px] font-semibold tracking-[0.08em] text-white">MECATRONIX</span>
+                  <span className="mt-1 font-mono text-[8.5px] tracking-[0.28em] text-white/80">SOFTWARE DEVELOPMENT</span>
                 </span>
               </m.span>
             </m.button>
@@ -232,10 +235,11 @@ export default function Header() {
             /* ---------------- Full bar ---------------- */
             <m.div
               key="bar"
-              initial={{ y: -80 }}
-              animate={{ y: 0 }}
-              exit={{ y: -80, transition: { duration: 0.25 } }}
-              transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
+              // Fades in place: the red brand panel and logo glide over from the island (shared layoutIds)
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0, transition: { duration: 0.2 } }}
+              transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
               onMouseLeave={() => {
                 if (canHover.current && !servicesOpen) setExpanded(false);
               }}
@@ -252,10 +256,16 @@ export default function Header() {
               )}
             >
               {/* Logo */}
-              <div className="flex shrink-0 items-center pl-4 pr-4 sm:pl-6 lg:pr-6 xl:pl-[max(2.5rem,calc((100vw-1320px)/2+2.5rem))]">
-                <m.div layoutId="brand" transition={spring}>
-                  <Logo priority tone="brand" />
-                </m.div>
+              <div className="flex shrink-0 items-start pl-2 pr-4 sm:pl-4 lg:pr-6 xl:pl-[max(2rem,calc((100vw-1320px)/2+2rem))]">
+                {/* Brand notch: a red panel hanging from the top edge */}
+                <div className="relative isolate flex h-[68px] items-center px-6 pb-1.5 sm:px-8">
+                  <m.span layoutId="brand-notch" transition={spring} aria-hidden className="absolute inset-0 -z-10">
+                <BrandNotch />
+              </m.span>
+                  <m.div layoutId="brand" transition={spring}>
+                    <Logo priority tone="onRed" />
+                  </m.div>
+                </div>
               </div>
 
               {/* Desktop navigation */}
@@ -394,16 +404,6 @@ export default function Header() {
                     <span className="block text-[10.5px] font-semibold uppercase tracking-[0.14em] text-muted">Call us</span>
                     <span className="block text-[14px] font-bold">{contact.phoneDisplay}</span>
                   </span>
-                </a>
-
-                <a
-                  href={whatsappLink(contact)}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label="Chat on WhatsApp"
-                  className="hidden size-10 items-center justify-center rounded-full text-accent ring-1 ring-accent/30 transition-[background-color,color,scale] duration-300 hover:scale-105 hover:bg-accent hover:text-white xl:flex"
-                >
-                  <MessageCircle aria-hidden className="size-[18px]" />
                 </a>
 
                 <Link
@@ -562,5 +562,34 @@ export default function Header() {
       </div>
     </MotionConfig>
     </LazyMotion>
+  );
+}
+
+/** Red panel hanging from the top edge, behind the logo (full bar and scrolled island). */
+function BrandNotch() {
+  const fill = useId();
+  return (
+    <svg
+      aria-hidden
+      focusable="false"
+      viewBox="0 0 100 100"
+      preserveAspectRatio="none"
+      className="absolute inset-0 -z-10 size-full overflow-visible drop-shadow-[0_14px_22px_rgb(110_10_15/0.35)]"
+    >
+      <defs>
+        <linearGradient id={fill} x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stopColor="var(--color-accent)" />
+          <stop offset="100%" stopColor="var(--color-accent-strong)" />
+        </linearGradient>
+      </defs>
+      <polygon
+        points="0,0 100,0 98.8,2 97.9,8 97.2,19 94.7,82 94,93 93.1,98 92,100 8,100 6.9,98 6,93 5.3,82 2.8,19 2.1,8 1.2,2"
+        fill={`url(#${fill})`}
+        stroke="white"
+        strokeWidth="1.5"
+        strokeLinejoin="round"
+        vectorEffect="non-scaling-stroke"
+      />
+    </svg>
   );
 }

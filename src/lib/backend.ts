@@ -99,3 +99,35 @@ export async function forwardEnquiryToBackend(payload: {
     return "failed";
   }
 }
+
+/**
+ * Posts a job application (multipart, with the CV when attached) to mec-api's
+ * /job-application/apply. `error` carries the API's message for a rejected application
+ * (e.g. the role just closed) so the applicant can see what to fix.
+ */
+export async function forwardApplicationToBackend(
+  form: FormData,
+): Promise<{ status: "sent"; id?: string } | { status: "rejected"; error: string } | { status: "skipped" | "failed" }> {
+  const base = backendBaseUrl();
+  if (!base) return { status: "skipped" };
+
+  try {
+    const res = await fetch(`${base}/job-application/apply`, {
+      method: "POST",
+      // No Content-Type: fetch sets the multipart boundary itself
+      headers: siteHeaders(),
+      body: form,
+      signal: AbortSignal.timeout(20000),
+    });
+    const data = (await res.json().catch(() => null)) as { success?: boolean; message?: string | string[]; data?: { id?: string } } | null;
+    if (res.ok && data?.success === true) return { status: "sent", id: data.data?.id };
+    if (res.status === 400 && data?.message) {
+      return { status: "rejected", error: Array.isArray(data.message) ? data.message[0] : data.message };
+    }
+    console.error(`Application backend responded ${res.status}`);
+    return { status: "failed" };
+  } catch (error) {
+    console.error("Application backend unreachable:", error);
+    return { status: "failed" };
+  }
+}

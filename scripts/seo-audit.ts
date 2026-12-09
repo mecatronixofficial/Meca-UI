@@ -1,10 +1,10 @@
 /** Run against a production build: bun scripts/seo-audit.ts http://localhost:3100 */
 import { serviceList } from "../src/data/service-list";
-import { localServices, regionalPath } from "../src/data/local-seo";
+import { localServices } from "../src/data/local-seo";
 import { SITE_URL } from "../src/lib/seo";
 
 const origin = (process.argv[2] || "http://localhost:3100").replace(/\/+$/, "");
-const routes = ["/", regionalPath, "/contact", ...serviceList.map((service) => `/services/${service.slug}`)];
+const routes = ["/", "/contact", ...serviceList.map((service) => `/services/${service.slug}`)];
 const failures: string[] = [];
 const assert = (condition: unknown, message: string) => { if (!condition) failures.push(message); };
 const fetchPage = (path: string) => fetch(`${origin}${path}`, { headers: { "User-Agent": "Googlebot" }, signal: AbortSignal.timeout(30000) });
@@ -32,7 +32,6 @@ for (const path of routes) {
 }
 
 const sitemap = await (await fetchPage("/sitemap.xml")).text();
-assert(sitemap.includes(`${SITE_URL}${regionalPath}`), "sitemap: missing Tamil Nadu page");
 assert(!sitemap.includes("/preview/"), "sitemap: includes personal previews");
 for (const service of serviceList) assert(sitemap.includes(`${SITE_URL}/services/${service.slug}`), `sitemap: missing ${service.slug}`);
 const locations = [...sitemap.matchAll(/<loc>(.*?)<\/loc>/g)].map((match) => match[1]);

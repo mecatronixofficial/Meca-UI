@@ -172,8 +172,8 @@ export default function MecaAssistant({ board = null }: { board?: MecaBoard | nu
   /** `lastSign`: when the board was last raised (0 = not yet, so it goes up when the site opens). */
   const ctl = useRef<{ gen: number; paused: boolean; laptopX: number | null; lastSign: number }>({ gen: 0, paused: false, laptopX: null, lastSign: 0 });
 
-  // The 3D robot (three.js, the largest script on the site) loads on page load: once the page has
-  // finished loading and the browser is idle, so it never competes with the page's own content.
+  // The 3D robot (three.js, the largest script on the site) loads only after the page has finished
+  // loading, on the first interaction or after a few seconds, so it never competes with the page's own content.
   useEffect(() => {
     let cancelled = false;
     let idleId = 0;
@@ -206,16 +206,30 @@ export default function MecaAssistant({ board = null }: { board?: MecaBoard | nu
         })
         .catch((error) => console.warn("MECA 3D is unavailable.", error));
     };
-    const schedule = () => {
+    // three.js takes hundreds of milliseconds to parse and set up on a mid-range phone. Doing that
+    // right after load blocks taps and scrolling while the visitor starts reading, so it waits for
+    // the first interaction (the visitor is engaged) or a few quiet seconds, whichever comes first.
+    const INTERACTION_EVENTS = ["pointerdown", "pointermove", "keydown", "touchstart", "scroll", "wheel"] as const;
+    let begun = false;
+    const begin = () => {
+      if (begun) return;
+      begun = true;
+      INTERACTION_EVENTS.forEach((type) => window.removeEventListener(type, begin));
+      window.clearTimeout(timeoutId);
       // Safari has no requestIdleCallback: a short delay does the same job there
       if (typeof window.requestIdleCallback === "function") idleId = window.requestIdleCallback(start, { timeout: 2000 });
       else timeoutId = window.setTimeout(start, 300);
+    };
+    const schedule = () => {
+      INTERACTION_EVENTS.forEach((type) => window.addEventListener(type, begin, { once: true, passive: true }));
+      timeoutId = window.setTimeout(begin, 5000);
     };
     if (document.readyState === "complete") schedule();
     else window.addEventListener("load", schedule, { once: true });
     return () => {
       cancelled = true;
       window.removeEventListener("load", schedule);
+      INTERACTION_EVENTS.forEach((type) => window.removeEventListener(type, begin));
       if (idleId) window.cancelIdleCallback(idleId);
       window.clearTimeout(timeoutId);
       sceneRef.current?.dispose();

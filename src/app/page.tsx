@@ -16,7 +16,6 @@ import { Testimonials } from "../components/home/Testimonials";
 import { InsightsSection } from "../components/home/InsightsSection";
 import { KuralOfTheDay } from "../components/home/KuralOfTheDay";
 import { PreviewSection } from "../components/home/PreviewSection";
-import { SocialRail } from "../components/home/SocialRail";
 import { ContactCTA } from "../components/sections/ContactCTA";
 
 export const metadata: Metadata = pageMetadata({
@@ -46,7 +45,6 @@ export default function Page() {
   return (
     <>
       <JsonLd data={faqJsonLd(localFaqs)} />
-      <SocialRail />
       <Hero />
       <HomeBanners />
       <KuralOfTheDay />

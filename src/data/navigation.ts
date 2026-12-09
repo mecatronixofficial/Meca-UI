@@ -14,13 +14,10 @@ export const footerNav = {
   services: services.map((s) => ({ href: `/services/${s.slug}`, label: s.navLabel })),
   company: [
     { href: "/about", label: "About" },
-      { href: "/process", label: "Our Process" },
+    { href: "/process", label: "Our Process" },
     { href: "/industries", label: "Industries" },
-    { href: "/software-development-tamil-nadu", label: "Serving Tamil Nadu" },
     { href: "/blogs", label: "Blogs" },
     { href: "/careers", label: "Careers" },
     { href: "/contact", label: "Contact" },
-    // Opens the review dialog on any page (src/components/reviews/ReviewModal.tsx)
-    { href: "#write-review", label: "Write a review" },
   ],
 };

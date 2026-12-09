@@ -3,7 +3,6 @@ import { getVerifiedReviews } from "../../lib/backend";
 import { Container, Section } from "../ui/Container";
 import { SectionHeading } from "../ui/Heading";
 import { Reveal } from "../animations/Reveal";
-import { ReviewButton } from "../reviews/ReviewButton";
 
 /**
  * Shows verified client reviews from the backend; renders nothing until there are any.
@@ -28,12 +27,7 @@ function ReviewGrid({ reviews }: { reviews: Awaited<ReturnType<typeof getVerifie
   return (
     <Section compact labelledBy="reviews-title">
       <Container>
-        <div className="flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
-          <SectionHeading id="reviews-title" eyebrow="Client words" title="What our clients say." />
-          <Reveal className="shrink-0">
-            <ReviewButton />
-          </Reveal>
-        </div>
+        <SectionHeading id="reviews-title" eyebrow="Client words" title="What our clients say." />
         <ul className="mt-10 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
           {reviews.map((r, i) => (
             <Reveal as="li" key={r.id} style={{ "--reveal-delay": `${i * 80}ms` } as React.CSSProperties}>

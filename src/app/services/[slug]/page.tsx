@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { ArrowUpRight, Check } from "lucide-react";
 import { getService, services } from "../../../data/services";
 import { industries } from "../../../data/industries";
-import { localServices, regionalPath } from "../../../data/local-seo";
+import { localServices } from "../../../data/local-seo";
 import { getProjects } from "../../../lib/content";
 import { getSiteContact } from "../../../lib/site-contact.server";
 import { whatsappLink } from "../../../lib/site-contact";
@@ -90,7 +90,6 @@ export default async function ServicePage({ params }: Props) {
               <ul className="mt-5 list-disc space-y-3 pl-5 text-base text-muted-ink marker:text-accent">
                 {local.examples.map((example) => <li key={example}>{example}</li>)}
               </ul>
-              <p className="mt-5 text-base text-muted-ink">Explore our <Link href={regionalPath} className="text-accent-ink underline underline-offset-4">software development services across Tamil Nadu</Link>.</p>
             </div>
             <div className="rounded-panel border border-line bg-white p-7">
               <h2 className="text-h3 text-surface">What should you include in your brief?</h2>

@@ -1,9 +1,8 @@
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowUp, ArrowUpRight, MapPin, MessageCircle, Phone, Send } from "lucide-react";
+import { ArrowUp, ArrowUpRight, Mail, MapPin, MessageCircle, Phone, Send } from "lucide-react";
 import { footerNav } from "../../data/navigation";
 import { site } from "../../lib/site";
-import { whatsappLink } from "../../lib/site-contact";
 import { getSiteContact } from "../../lib/site-contact.server";
 import { AnalyticsPreferences } from "../seo/LeadAnalytics";
 import { cn } from "../../lib/cn";
@@ -11,15 +10,16 @@ import { Container } from "../ui/Container";
 import { Logo } from "../ui/Logo";
 import { SocialIcon } from "../ui/SocialIcon";
 import { StudioClock } from "./StudioClock";
-import { HideOn } from "./HideOn";
+import { ShowOn } from "./HideOn";
 import contactStyles from "./footer-contact.module.css";
+import { whatsappLink } from "@/lib/site-contact";
 
 /* All footer motion is CSS (transitions plus the marquee/spin keyframes in globals.css). */
 
 const WORDMARK = "MECATRONIX".split("");
 
-/** Pages whose footer skips the services strip and the contact bar. */
-const COMPACT_FOOTER_PATHS = ["/careers"];
+/** The only pages whose footer shows the services strip and the contact bar. */
+const FULL_FOOTER_PATHS = ["/", "/about"];
 
 /** Endless strip of service names; pauses while hovered. */
 function ServiceMarquee() {
@@ -45,7 +45,7 @@ function ServiceMarquee() {
               >
                 {s.label}
               </Link>
-              <Image src={site.logo} alt="" width={site.logoWidth} height={site.logoHeight} className="h-3.5 w-auto opacity-90 sm:h-4 lg:h-5" />
+              <Image src={site.logo} alt="" width={site.logoWidth} height={site.logoHeight} sizes="20px" className="h-3.5 w-auto opacity-90 sm:h-4 lg:h-5" />
             </li>
           ))}
         </ul>
@@ -79,7 +79,53 @@ function FooterColumn({ index, title, links }: { index: string; title: string; l
   );
 }
 
-/** One channel in the contact panel; `motion` picks how its icon moves (see footer-contact.module.css). */
+/** One line of the footer contact list: icon + text, optionally a link. */
+function ContactLine({ icon: Icon, href, external, children }: { icon: typeof Phone; href?: string; external?: boolean; children: React.ReactNode }) {
+  const body = (
+    <>
+      <Icon aria-hidden className="mt-0.5 size-4 shrink-0 text-accent transition-transform duration-300 group-hover:-translate-y-0.5" />
+      <span className="min-w-0 leading-relaxed [overflow-wrap:anywhere]">{children}</span>
+    </>
+  );
+  return (
+    <li>
+      {href ? (
+        <a href={href} {...(external ? { target: "_blank", rel: "noopener noreferrer" } : {})} className="group inline-flex items-start gap-3 transition-colors hover:text-accent-ink">
+          {body}
+        </a>
+      ) : (
+        <span className="inline-flex items-start gap-3">{body}</span>
+      )}
+    </li>
+  );
+}
+
+/**
+ * Name, address, phone and email as plain, server-rendered text on every page,
+ * so visitors and search engines (Google Business profile matching) always see them.
+ */
+function ContactDetails({ contact }: { contact: Awaited<ReturnType<typeof getSiteContact>> }) {
+  const phones = contact.phones.length ? contact.phones : [{ label: "Phone", display: contact.phoneDisplay, tel: contact.phone, whatsapp: false }];
+  return (
+    <address className="mt-8 not-italic">
+      <p className="text-[15px] font-semibold text-ink">{site.legalName}</p>
+      <ul className="mt-4 space-y-3 text-[14.5px] text-surface">
+        <ContactLine icon={MapPin} href={contact.address.mapsUrl} external>
+          {contact.address.full}
+        </ContactLine>
+        {phones.map((p) => (
+          <ContactLine key={p.tel} icon={Phone} href={`tel:${p.tel}`}>
+            {p.display}
+          </ContactLine>
+        ))}
+        <ContactLine icon={Mail} href={`mailto:${contact.email}`}>
+          {contact.email}
+        </ContactLine>
+      </ul>
+    </address>
+  );
+}
+
 function ContactTile({
   href,
   icon: Icon,
@@ -136,7 +182,7 @@ function LogoSeal() {
       </svg>
       <span aria-hidden className="absolute inset-0 scale-125 rounded-full glow-accent opacity-0 transition-opacity duration-500 group-hover:opacity-100" />
       <span className="relative flex size-[76px] items-center justify-center rounded-full bg-white shadow-lift md:size-[86px] ring-1 ring-line transition-[transform,box-shadow] duration-500 ease-[var(--ease-out-expo)] group-hover:scale-110 group-hover:shadow-glow group-hover:ring-accent/40">
-        <Image src={site.logo} alt="" width={site.logoWidth} height={site.logoHeight} className="h-10 w-auto transition-transform duration-500 group-hover:-translate-y-0.5 md:h-11" />
+        <Image src={site.logo} alt="" width={site.logoWidth} height={site.logoHeight} sizes="40px" className="h-10 w-auto transition-transform duration-500 group-hover:-translate-y-0.5 md:h-11" />
       </span>
     </Link>
   );
@@ -156,14 +202,13 @@ export default async function Footer() {
       <div aria-hidden className="pointer-events-none absolute -top-48 right-[-10%] -z-10 h-[480px] w-[680px] glow-accent opacity-70" />
       <div aria-hidden className="pointer-events-none absolute bottom-24 left-[-12%] -z-10 h-[420px] w-[560px] glow-wine motion-safe:animate-float" />
 
-      {/* Pages that already end with their own contact options skip the strip and the contact bar */}
-      <HideOn paths={COMPACT_FOOTER_PATHS}>
+      {/* Services strip and contact bar: home and about only */}
+      <ShowOn paths={FULL_FOOTER_PATHS}>
         <ServiceMarquee />
-      </HideOn>
+      </ShowOn>
 
       <Container className="pt-10 lg:pt-14">
-        {/* Contact */}
-        <HideOn paths={COMPACT_FOOTER_PATHS}>
+        <ShowOn paths={FULL_FOOTER_PATHS}>
           <div className="border-b border-line pb-8 lg:pb-10">
             <div className={cn(contactStyles.panel, "grid gap-5 p-5 sm:p-6 lg:grid-cols-[1fr_1.9fr] lg:items-center lg:gap-8 lg:px-7 lg:py-6")}>
               <div>
@@ -188,8 +233,7 @@ export default async function Footer() {
               </div>
             </div>
           </div>
-        </HideOn>
-
+        </ShowOn>
         {/* Brand + navigation */}
         <div className="grid gap-10 py-10 lg:grid-cols-12 lg:gap-10 lg:py-12">
           <div className="lg:col-span-4">
@@ -199,15 +243,7 @@ export default async function Footer() {
               companies in India and abroad.
             </p>
 
-            <a
-              href={contact.address.mapsUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="group mt-8 inline-flex items-start gap-3 text-[14.5px] text-surface transition-colors hover:text-accent-ink"
-            >
-              <MapPin aria-hidden className="mt-0.5 size-4 shrink-0 text-accent transition-transform duration-300 group-hover:-translate-y-0.5" />
-              <span className="max-w-xs leading-relaxed">{contact.address.full}</span>
-            </a>
+            <ContactDetails contact={contact} />
 
             {socialLinks.length > 0 && (
               <ul className="mt-8 flex items-center gap-2" aria-label="Social media">
@@ -239,6 +275,17 @@ export default async function Footer() {
                 Studio
               </h2>
               <StudioClock className="mt-6 transition-[transform,border-color,box-shadow] duration-500 hover:-translate-y-1 hover:border-accent/30 hover:shadow-lift" />
+              {contact.googleProfileUrl && (
+                <a
+                  href={contact.googleProfileUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="mt-5 inline-flex items-center gap-1 text-[13.5px] font-medium text-accent-ink underline-offset-4 hover:underline"
+                >
+                  See us on Google Maps
+                  <ArrowUpRight aria-hidden className="size-3.5" />
+                </a>
+              )}
             </div>
           </div>
         </div>

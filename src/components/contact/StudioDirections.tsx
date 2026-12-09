@@ -229,7 +229,7 @@ export function StudioDirections({ contact }: { contact: SiteContact }) {
               <City3D camera={camera} trip={trip} />
             </div>
           ) : (
-            <iframe title={"Mecatronix studio map — " + address.city} src={"https://www.google.com/maps?q=" + encodeURIComponent(mapQuery) + "&z=16&output=embed"} referrerPolicy="no-referrer-when-downgrade" allowFullScreen />
+            <iframe title={"Mecatronix studio map — " + address.city} src={"https://www.google.com/maps?q=" + encodeURIComponent(mapQuery) + "&z=16&output=embed"} referrerPolicy="no-referrer-when-downgrade" loading="lazy" allowFullScreen />
           )}
 
           {/* Turn banner */}

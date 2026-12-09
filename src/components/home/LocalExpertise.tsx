@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { serviceList } from "../../data/service-list";
-import { localServices, regionalPath } from "../../data/local-seo";
+import { localServices } from "../../data/local-seo";
 import { getSiteContact } from "../../lib/site-contact.server";
 import { whatsappLink } from "../../lib/site-contact";
 import { Container, Section } from "../ui/Container";
@@ -27,7 +27,7 @@ export async function LocalExpertise() {
         <div className="mt-10 grid gap-8 border-t border-line pt-8 lg:grid-cols-2">
           <div>
             <h3 className="text-xl font-semibold text-surface">Based in Coimbatore. Working across Tamil Nadu.</h3>
-            <p className="mt-3 text-base leading-relaxed text-muted-ink">Our team works with manufacturers, textile businesses, retailers, educational organisations and service companies. Explore our <Link href="/industries" className="text-accent-ink underline underline-offset-4">industry solutions</Link>, <Link href="/work" className="text-accent-ink underline underline-offset-4">project work</Link> and <Link href={regionalPath} className="text-accent-ink underline underline-offset-4">software development services across Tamil Nadu</Link>.</p>
+            <p className="mt-3 text-base leading-relaxed text-muted-ink">Our team works with manufacturers, textile businesses, retailers, educational organisations and service companies. Explore our <Link href="/industries" className="text-accent-ink underline underline-offset-4">industry solutions</Link> and <Link href="/work" className="text-accent-ink underline underline-offset-4">project work</Link>.</p>
           </div>
           <div>
             <h3 className="text-xl font-semibold text-surface">Tell us what you need to build.</h3>

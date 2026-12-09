@@ -4,12 +4,12 @@ import "./globals.css";
 import Header from "../components/layout/Header";
 import Footer from "../components/layout/Footer";
 import PageWatermark from "../components/layout/PageWatermark";
+import { SocialRail } from "../components/home/SocialRail";
 import PublicOnly from "../components/layout/PublicOnly";
 import PointerEffects from "../components/animations/PointerEffects";
 import PageLoader from "../components/animations/PageLoader";
 import MecaAssistant from "../components/assistant/MecaAssistant";
 import PreviewPrompt from "../components/preview/PreviewPrompt";
-import ReviewModal from "../components/reviews/ReviewModal";
 import JsonLd from "../components/seo/JsonLd";
 import LeadAnalytics from "../components/seo/LeadAnalytics";
 import { SiteContactProvider } from "../components/layout/SiteContactProvider";
@@ -46,6 +46,8 @@ const mono = localFont({
   weight: "100 800",
   variable: "--font-jetbrains-mono",
   display: "swap",
+  // Only small labels use it: not worth competing with the headline fonts for early bandwidth
+  preload: false,
 });
 
 export const viewport: Viewport = {
@@ -128,6 +130,8 @@ export default async function RootLayout({
         <JsonLd data={organizationJsonLd(contact)} />
         <PublicOnly>
           <Header />
+          {/* Social profiles + WhatsApp, docked on the screen edge on every page */}
+          <SocialRail />
         </PublicOnly>
         <main id="main" tabIndex={-1} className="outline-none">
           {children}
@@ -138,7 +142,6 @@ export default async function RootLayout({
           <PointerEffects />
           <MecaAssistant board={mecaBoard} />
           <PreviewPrompt />
-          <ReviewModal />
           <LeadAnalytics />
         </PublicOnly>
         </SiteContactProvider>

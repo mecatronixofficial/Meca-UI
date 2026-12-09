@@ -223,7 +223,7 @@ export default function Header() {
               </m.span>
               <m.span layoutId="brand" transition={spring} className="flex items-center gap-2.5">
                 <span className="flex size-11 items-center justify-center rounded-xl bg-white shadow-[0_6px_18px_-6px_rgb(110_10_15/0.6)] ring-1 ring-white/60">
-                  <Image src={site.logo} alt="" width={site.logoWidth} height={site.logoHeight} className="h-7 w-auto" />
+                  <Image src={site.logo} alt="" width={site.logoWidth} height={site.logoHeight} sizes="24px" className="h-7 w-auto" />
                 </span>
                 <span className="flex flex-col items-start whitespace-nowrap leading-none">
                   <span className="font-display text-[17px] font-semibold tracking-[0.08em] text-white">MECATRONIX</span>

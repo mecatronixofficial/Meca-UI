@@ -373,6 +373,14 @@
   pointer-events: none;
 }
 
+/* Phones: under the near-opaque veil the wall barely shows, but its tilted, animated layers and
+   photos cost the most there. Hidden, its lazy images are never downloaded. */
+@media (max-width: 639px) {
+  .wall {
+    display: none;
+  }
+}
+
 .wallTilt {
   position: absolute;
   top: -12%;

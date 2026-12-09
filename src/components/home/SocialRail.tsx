@@ -2,7 +2,7 @@ import { whatsappLink } from "../../lib/site-contact";
 import { getSiteContact } from "../../lib/site-contact.server";
 import { SocialDock, type SocialDockLink } from "./SocialDock";
 
-/** Social profiles plus WhatsApp, docked on the edge of the home page (see SocialDock). */
+/** Social profiles plus WhatsApp, docked on the edge of every page (see SocialDock). */
 export async function SocialRail() {
   // Managed in the admin panel (Contact details), same source as the footer
   const contact = await getSiteContact();

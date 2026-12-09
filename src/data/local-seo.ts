@@ -1,6 +1,4 @@
 /** Buyer-focused copy for the existing service URLs; no duplicate city pages. */
-export const regionalPath = "/software-development-tamil-nadu";
-
 export const localServices: Record<string, {
   heading: string;
   description: string;
@@ -50,12 +48,4 @@ export const localFaqs = [
   { q: "Do you work with businesses across Tamil Nadu?", a: "Yes. Our team is based in Coimbatore and works with businesses across Tamil Nadu through calls, shared project documents and scheduled demonstrations. The project scope sets out the communication, delivery and support arrangements." },
   { q: "How much does a website or custom software project cost?", a: "The cost depends on the pages or modules, design requirements, integrations, data migration and support involved. Share your requirements through the enquiry form and we will discuss a suitable scope and proposal. Hosting and ongoing support should be agreed alongside the development cost." },
   { q: "Can you improve or connect our existing website and software?", a: "We can review an existing website, application or workflow and discuss redesign, integrations or a phased replacement. Share the current system, the problem you need to solve and any access or ownership constraints before an approach is agreed." },
-];
-
-/** FAQs for the Tamil Nadu page only; the home page keeps localFaqs, so the two never repeat each other. */
-export const regionalFaqs = [
-  { q: "Which cities in Tamil Nadu do you work with?", a: "We work with businesses anywhere in Tamil Nadu, including Chennai, Tiruppur, Erode, Salem, Madurai, Karur and Tiruchirappalli. Our team is in Coimbatore; project discussions outside Coimbatore are held remotely, and any on-site visits are agreed in the project scope." },
-  { q: "How does a project work if our business is not in Coimbatore?", a: "Much like a local project. We agree the scope and milestones on a call, share requirements in a common document, and show progress in scheduled demonstrations on a private preview link, so you can review and comment on the real software as it is built." },
-  { q: "Do you work with small and growing businesses?", a: "Yes. Many projects start with a focused first release — a website, one workflow or one ERP module — that fits the budget of a growing business, with further features planned for later phases." },
-  { q: "What support do you provide after launch?", a: "Hosting, maintenance, fixes and future improvements are agreed alongside the development scope, so you know before the build starts who looks after the system and how changes are requested." },
 ];

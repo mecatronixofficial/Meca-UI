@@ -47,14 +47,17 @@ export function HeroWall({ projects }: { projects: Project[] }) {
                   </span>
                 )}
                 <span className={cn(styles.wallShot, !tile.screen && styles.wallPhoto)}>
-                  {/* The first copy of each column is on screen at load; the loop's second copy reuses the same files */}
+                  {/* Decorative background under a white veil: never preloaded or high priority, so the
+                      headline, fonts and CSS (the real Largest Contentful Paint) get the bandwidth first.
+                      Lazy also means nothing is fetched on phones, where the wall is hidden. */}
                   <Image
                     src={tile.src}
                     alt=""
                     fill
                     sizes="(max-width: 1023px) 240px, 320px"
-                    loading={i < tiles.length ? "eager" : "lazy"}
-                    fetchPriority={i === 0 ? "high" : "auto"}
+                    loading="lazy"
+                    fetchPriority="low"
+                    quality={60}
                     unoptimized={skipImageOptimization(tile.src)}
                     className="object-cover object-top"
                   />

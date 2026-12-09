@@ -23,7 +23,6 @@ export const ROUTES: {
 }[] = [
   { path: "/", label: "Home", priority: 1, changeFrequency: "weekly" },
   { path: "/services", label: "Services", priority: 0.9, changeFrequency: "monthly" },
-  { path: "/software-development-tamil-nadu", label: "Software Development in Tamil Nadu", priority: 0.85, changeFrequency: "monthly" },
   { path: "/work", label: "Our Work", priority: 0.8, changeFrequency: "monthly" },
   { path: "/industries", label: "Industries", priority: 0.7, changeFrequency: "monthly" },
   { path: "/about", label: "About", priority: 0.7, changeFrequency: "monthly" },

@@ -34,6 +34,8 @@ export function Logo({
       alt=""
       width={site.logoWidth}
       height={site.logoHeight}
+      // Shown at most 36px tall (~30px wide): without sizes the browser fetches the 384/640px file
+      sizes="32px"
       preload={priority}
       className={cn(
         "w-auto transition-transform duration-500 group-hover:scale-105",

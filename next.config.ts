@@ -23,6 +23,8 @@ const nextConfig: NextConfig = {
   images: {
     // Serve modern formats for next/image (smaller files, better LCP)
     formats: ["image/avif", "image/webp"],
+    // 75 is the default; 60 is for decorative backgrounds under a veil (home hero wall)
+    qualities: [60, 75],
     // Admin uploads (R2): screenshots are 1–2 MB PNGs, served resized as AVIF/WebP instead.
     // src/lib/image.ts decides which <Image> sources use the optimizer from the same list.
     remotePatterns: OPTIMIZED_IMAGE_HOSTS.map((hostname) => ({ protocol: "https" as const, hostname, pathname: "/**" })),
